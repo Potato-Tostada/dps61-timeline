@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>District 61 Student Achievement Charts</title>
+<meta name="claude:search" content="A page of line charts tracking a public school district's student achievement against the state over about 25 years: English, math, all state tests, graduation, ACT scores, chronic absence and low-income enrollment. Each chart shades the years each state test was used, marks score-scale changes and calls out key results; hover a point for its value. Similar to a school report card trend report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --ink: #18212f; --muted: #5b6678; --rule: #d6dce5; --accent: #23466e;
+  --dist: #1f5fbf; --state: #d9730d; --li: #a46a0c; --li-state: #d3b47c;
+  --era1: #e7ecf3; --era2: #f1ebf5; --era-ink: #5d6b7e; --note: #6b3fa0;
+  --display: "Source Serif 4", Georgia, serif; --body: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161e; --panel: #19202b; --ink: #e7ebf1; --muted: #a2adbd; --rule: #2c3644; --accent: #8db4e2;
+  --dist: #6ea8ff; --state: #ffa14a; --li: #e2a948; --li-state: #7d6a45; --era1: #1f2834; --era2: #261f2e; --era-ink: #b3bfcf; --note: #c9a3f0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11161e; --panel: #19202b; --ink: #e7ebf1; --muted: #a2adbd; --rule: #2c3644; --accent: #8db4e2;
+  --dist: #6ea8ff; --state: #ffa14a; --li: #e2a948; --li-state: #7d6a45; --era1: #1f2834; --era2: #261f2e; --era-ink: #b3bfcf; --note: #c9a3f0; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); overflow-x: clip; }
+header, main, footer { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 28px; padding-bottom: 6px; }
+h1 { font: 700 30px/1.15 var(--display); margin: 0 0 6px; text-wrap: balance; }
+h2 { font: 600 19px/1.25 var(--display); margin: 0 0 2px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 82ch; margin: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 16px 0 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 13px var(--body); cursor: pointer; }
+.chip .sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="false"] { opacity: .5; }
+.chip[aria-pressed="false"] .sw { background: transparent; border: 1.5px solid var(--c); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 16px; margin: 14px 0; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px 12px; }
+.card .sub { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+.card svg { display: block; width: 100%; }
+.card .src { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.card .src a { color: var(--accent); }
+svg text { font-family: var(--body); }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 5px; max-width: 300px; z-index: 40; display: none; }
+.tests { margin: 4px 0 18px; }
+.tests table, .levels { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tests th, .tests td, .levels th, .levels td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tests th, .levels th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.tests td:first-child, .levels td:first-child { font-weight: 600; white-space: nowrap; }
+.tests td.yrs { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.dash { margin: 14px 0; }
+.gradebar { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.gradebar button { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: 500 14px var(--body); padding: 8px 14px; border-radius: 6px; cursor: pointer; min-height: 40px; }
+.gradebar button[aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 18px; }
+.grid2 h3 { font: 600 17px/1.25 var(--display); margin: 0; }
+.grid2 .sum { font-size: 13px; color: var(--muted); margin: 2px 0 4px; min-height: 2.6em; }
+.grid2 svg { display: block; width: 100%; }
+details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+#gTable { border-collapse: collapse; font-size: 13px; margin-top: 6px; } #gTable th, #gTable td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; } #gTable th:first-child, #gTable td:first-child { text-align: left; }
+footer { color: var(--muted); font-size: 13px; padding-bottom: 32px; }
+footer p { max-width: 100ch; }
+@media (max-width: 600px) { .tests table { font-size: 13px; } .tests td.yrs, .tests td:first-child { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Decatur Public Schools District 61: Student Achievement, 2002 to 2026</h1>
+  <p class="lede">Each chart compares Decatur (dark line) with Illinois (grey line) by report card year. The shaded bands across the top of every chart show which state test was in use: the top row for grades 3 to 8, the bottom row for 11th grade. Dashed vertical lines mark a new test or a new passing score; scores on either side of one are not comparable. Hover or tap a point for its value.</p>
+  <div class="controls">
+        <div class="legend">
+      <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--dist)" stroke-width="2.5"/></svg>Decatur</span>
+      <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--state)" stroke-width="2"/></svg>Illinois</span>
+      <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--dist)" stroke-width="2" stroke-dasharray="5 4"/></svg>11th graders only (SAT)</span>
+      <span><svg width="10" height="12"><line x1="5" y1="0" x2="5" y2="12" stroke="var(--muted)" stroke-dasharray="3 3"/></svg>New test or new passing score</span>
+      
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card" id="prof" style="margin-top:14px">
+    <h2>What "proficient" means</h2>
+    <p class="sub" style="font-size:14px;color:var(--ink);max-width:100ch">A student is <strong>proficient</strong> when their score on the state test reaches the state's passing level, called the cut score. The <strong>proficiency rate</strong> is the share of tested students at or above that level. The state, not the district, sets the cut score, and it has moved several times, so the same student work can count as proficient one year and not the next.</p>
+    <div class="scroll"><table class="levels"><thead><tr><th>Test and years</th><th>Score levels, lowest to highest</th><th>Counted as proficient</th></tr></thead><tbody>
+      <tr><td>ISAT and PSAE, 1999 to 2014</td><td>Academic Warning, Below Standards, Meets Standards, Exceeds Standards</td><td>Meets or Exceeds Standards</td></tr>
+      <tr><td>PARCC 2015 to 2018, IAR 2019 to 2024</td><td>Did Not Yet Meet, Partially Met, Approached, Met, Exceeded Expectations</td><td>Met or Exceeded</td></tr>
+      <tr><td>SAT, 2017 to 2024</td><td>Partially Meets, Approaching, Meets, Exceeds Standards</td><td>Meets or Exceeds</td></tr>
+      <tr><td>IAR and ACT, 2025 on</td><td>Below Proficient, Approaching Proficient, Proficient, Above Proficient</td><td>Proficient or Above Proficient</td></tr>
+    </tbody></table></div>
+    <p class="sub" style="margin-top:8px">The bar moved twice. In 2013 the state raised the ISAT cut scores to match college readiness. In 2025 it lowered the proficient score on the IAR and ACT in every grade. Proficient is a state benchmark for being on track at that grade; it is not a letter grade and not the same as passing a class.</p>
+  </section>
+  <section class="card dash" id="dash">
+    <h2>Results by grade: English and math against the state</h2>
+    <p class="sub">Pick a grade to see the share of students proficient each year, 2006 to 2026. Grades 3 to 8 took the ISAT, then PARCC, then the IAR. 11th grade took the PSAE, then PARCC (2015 and 2016), the SAT and the ACT. Grades 9 and 10 have results only since 2025, when the PreACT began. "All grades" combines every tested grade.</p>
+    <div class="gradebar" role="group" aria-label="Grade" id="gradeBar"></div>
+    <div class="grid2">
+      <div><h3 id="gEtitle">English</h3><p class="sum" id="gEsum"></p><svg id="gEsvg" role="img" aria-label="English proficiency for the selected grade"></svg></div>
+      <div><h3 id="gMtitle">Math</h3><p class="sum" id="gMsum"></p><svg id="gMsvg" role="img" aria-label="Math proficiency for the selected grade"></svg></div>
+    </div>
+    <details><summary>Show the numbers for this grade</summary><div class="scroll"><table id="gTable"></table></div></details>
+    <div class="src">Sources: <a href="https://www.illinoisreportcard.com/ClassicPDF.aspx" target="_blank" rel="noopener">ISBE Classic PDF report cards</a> (ISAT 2006 to 2014, PSAE 2004 to 2014); <a href="https://www.illinoisreportcard.com/District.aspx?source=historicalreports&amp;source2=iarpre2025&amp;Districtid=39055061025" target="_blank" rel="noopener">Illinois Report Card</a> data service (PARCC 2015 to 2018, IAR 2019 to 2026, SAT 2018 to 2024, ACT and PreACT 2025 to 2026); 2015 and 2016 high school PARCC and 2017 SAT English from the district report cards.</div>
+  </section>
+  <div class="grid" id="grid"></div>
+  <section class="card tests">
+    <h2>The state tests behind these numbers</h2>
+    <p class="sub">When each test was given in District 61, who took it, and what changed.</p>
+    <div class="scroll"><table id="testTable"><thead><tr><th>Test</th><th>Years</th><th>Who took it</th><th>What it was and what changed</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<footer>
+  <p>Sources: Illinois Report Card for Decatur SD 61 (trend pages and Historical Academic Progress reports for ISAT, PSAE, ACT and SAT); ISBE Classic PDF district report cards, 2002 to 2020 (illinoisreportcard.com/ClassicPDF.aspx, district 39-055-0610-25); ISBE assessment pages and news releases; the November 2026 Decatur Public Schools District 61 Research Report for 2018 to 2026 proficiency, 2018 to 2026 graduation and chronic absence; WAND and NowDecatur for recent report card releases. The 1987 low-income figure is from the district's October 1987 school report card.</p>
+  <p>Notes: "meeting standards" is the share of students (of all test scores, in the all-tests chart) at or above the state's passing level. Illinois raised the ISAT passing level in 2013 and lowered the IAR and ACT proficient level in 2025, so jumps at those years come from the scale. Graduation rates before 2011 used an older formula. Prepared for the Board of Education, December 2026.</p>
+</footer>
+<div class="tip" id="tip"></div>
+<script>
+{
+const IRC = "https://www.illinoisreportcard.com/District.aspx?districtId=39055061025";
+const RCPDF = y => "https://apps.isbe.net/ereportcard/publicsite/getReport.aspx?year=" + y + "&code=390550610_e.pdf";
+
+// Test eras: [name, start, end, row (0 = grades 3-8, 1 = grade 11), years label, who, what it was, what changed]
+const TESTS = [
+  ["IGAP", 1988, 1999, 0, "about 1988 to 1998", "Grades 3, 6, 8 and 10 in reading, writing and math; grades 4, 7 and 11 in science and social science", "Illinois Goal Assessment Program, the state's first standardized test program, created after the 1985 school reform law.", "Replaced by the ISAT for reading, writing and math in February 1999. The first year is approximate."],
+  ["ISAT", 1999, 2014.5, 0, "1999 to 2014", "Grades 3, 5, 8 and 10 at first; every student in grades 3 to 8 from 2006", "Illinois Standards Achievement Test, measuring the Illinois Learning Standards adopted in 1997. Under No Child Left Behind (from 2002) its results decided Adequate Yearly Progress.", "In 2013 the state raised the reading and math passing scores to match college readiness, and about a fifth of the questions were written to the Common Core. Statewide results fell about 20 points. Last given in 2014."],
+  ["PSAE", 2001, 2014.5, 1, "2001 to 2014", "All 11th graders", "Prairie State Achievement Examination: the ACT, ACT WorkKeys job-skills tests and a state science test, giving every junior a free ACT score.", "Ended after 2014; high schools moved to PARCC in 2015."],
+  ["PARCC", 2014.5, 2018.5, 0, "2015 to 2018", "Grades 3 to 8 all four years; high school in 2015 and 2016 only", "Partnership for Assessment of Readiness for College and Careers: a longer, mostly online Common Core test in English language arts and math, with a much higher passing bar than the ISAT.", "Dropped for high school after 2016 (replaced by the SAT) and for grades 3 to 8 after 2018 (replaced by the IAR)."],
+  ["PARCC", 2014.5, 2016.5, 1, "", "", "", ""],
+  ["SAT", 2016.5, 2024.5, 1, "2017 to 2024", "All 11th graders; PSAT for grades 9 and 10", "The state-paid SAT became the high school accountability test and free college entrance exam, replacing PARCC and the ACT.", "Replaced by the ACT in spring 2025."],
+  ["IAR", 2018.5, 2026.6, 0, "2019 to now", "Grades 3 to 8, English language arts and math", "Illinois Assessment of Readiness: Illinois's own version of PARCC, about a third shorter, with faster results.", "In August 2025 the state adopted new performance levels and lowered the proficient score in every grade, so 2025 and later results are on a new scale."],
+  ["ACT", 2024.5, 2026.6, 1, "2025 to now", "All 11th graders; PreACT for grades 9 and 10", "The ACT returned as the high school accountability test and free college entrance exam.", "Scored on the 2025 state performance levels, which set proficient below ACT's own college readiness benchmarks."]
+];
+
+const LI = { d: [[2003, 67.0], [2004, 64.3], [2005, 64.6], [2006, 66.6], [2007, 64.5], [2008, 67.9], [2009, 65.7], [2010, 69.5], [2011, 68.9], [2012, 66.1], [2013, 74.8], [2014, 76.1], [2015, 75.1], [2016, 73.0], [2017, 53.3], [2018, 66.2], [2019, 67.2], [2020, 71.9], [2021, 71.6], [2022, 73.3], [2023, 74.6], [2024, 65.2], [2025, 80.3], [2026, 77.8]],
+  s: [[2003, 37.9], [2004, 39.0], [2005, 40.0], [2006, 40.0], [2007, 40.9], [2008, 41.1], [2009, 42.9], [2010, 45.4], [2011, 48.1], [2012, 49.0], [2013, 49.9], [2014, 51.5], [2015, 54.2], [2016, 49.9], [2017, 50.2], [2018, 49.4], [2019, 48.8], [2020, 48.5], [2021, 48.1], [2022, 46.5], [2023, 49.0], [2024, 49.8], [2025, 49.7], [2026, 47.5]] };
+
+// Charts. series: {n: name, k: "d" district | "s" state, dash, p: points, null = break}. notes: [year, value, text, dx, dy]
+const CHARTS = [
+  { id: "all", title: "All state tests, 2002 to 2017",
+    sub: "Share of all state test scores (reading, math and science on ISAT, PSAE and alternates; PARCC from 2015) meeting or exceeding standards, from ISBE district report cards.",
+    min: 0, max: 100, unit: "%", li: true,
+    series: [
+      { n: "Decatur", k: "d", p: [[2002, 49.7], [2003, 51.5], [2004, 52.0], [2005, 52.8], [2006, 58.1], [2007, 61.2], [2008, 63.2], [2009, 65.6], [2010, 68.5], [2011, 68.2], [2012, 63.5], null, [2013, 39.9], [2014, 38.9], null, [2015, 12.7], [2016, 11.3], [2017, 11.2]] },
+      { n: "Illinois", k: "s", p: [[2002, 60.1], [2003, 61.0], [2004, 62.5], [2005, 65.2], [2006, 72.9], [2007, 73.8], [2008, 74.8], [2009, 75.5], [2010, 76.4], [2011, 76.5], [2012, 76.7], null, [2013, 58.2], [2014, 57.9], null, [2015, 32.9], [2016, 33.2], [2017, 34.5]] }
+    ],
+    breaks: [[2012.5, "Passing score raised"], [2014.5, "PARCC"]],
+    notes: [],
+    src: [["ISBE Classic PDF report cards, 2002 to 2017", "https://www.illinoisreportcard.com/ClassicPDF.aspx"]] },
+  { id: "grad", title: "Graduation rate",
+    sub: "High school graduation rate. 2002 to 2010: the older formula printed on report cards. From 2011: the federal four-year cohort rate.",
+    min: 50, max: 100, unit: "%", li: false,
+    series: [
+      { n: "Decatur", k: "d", p: [[2002, 81.6], [2003, 79.5], [2004, 71.8], [2005, 74.5], [2006, 78.7], [2007, 73.3], [2008, 87.7], [2009, 87.9], [2010, 92.4], null, [2011, 70.6], [2012, 60.4], [2013, 66.2], [2014, 72.1], [2015, 74.2], [2016, 72.0], [2017, 77.7], [2018, 74.2], [2019, 74.1], [2020, 79.1], [2021, 77.8], [2022, 69.8], [2023, 72.8], [2024, 74.0], [2025, 79.0], [2026, 85.1]] },
+      { n: "Illinois", k: "s", p: [[2002, 85.2], [2003, 86.0], [2004, 86.6], [2005, 87.4], [2006, 87.8], [2007, 85.9], [2008, 86.5], [2009, 87.1], [2010, 87.8], null, [2011, 83.8], [2012, 82.3], [2013, 83.2], [2014, 86.0], [2015, 85.6], [2016, 85.5], [2017, 87.0], [2018, 86.2], [2019, 86.2], [2020, 88.0], [2021, 86.8], [2022, 87.3], [2023, 87.6], [2024, 87.7], [2025, 89.0], [2026, 89.8]] }
+    ],
+    breaks: [[2010.5, "Cohort method"]],
+    notes: [],
+    src: [["ISBE Classic PDF report cards", "https://www.illinoisreportcard.com/ClassicPDF.aspx"], ["Illinois Report Card", IRC]] },
+  { id: "act", title: "ACT average score",
+    sub: "Average ACT composite score of each graduating class (scale 1 to 36), from ISBE district report cards. From 2017 to 2024 juniors took the SAT instead; 2006 to 2010 not printed on the cards reviewed.",
+    min: 15, max: 23, unit: "", li: false,
+    series: [
+      { n: "Decatur", k: "d", p: [[2003, 18.9], [2004, 18.7], [2005, 18.6], null, [2011, 18.6], [2012, 17.9], [2013, 17.2], [2014, 17.1], [2015, 17.7], [2016, 17.6], [2017, 18.3]] },
+      { n: "Illinois", k: "s", p: [[2003, 20.0], [2004, 20.0], [2005, 20.1], null, [2011, 20.6], [2012, 20.6], [2013, 20.3], [2014, 20.4], [2015, 20.5], [2016, 20.6], [2017, 21.2]] }
+    ],
+    breaks: [],
+    notes: [],
+    src: [["ISBE Classic PDF report cards, 2003 to 2017", "https://www.illinoisreportcard.com/ClassicPDF.aspx"]] },
+  { id: "absent", title: "Chronic absence",
+    sub: "Share of students missing 10% or more of school days, first reported in 2018. 2020 was cut short by the pandemic.",
+    min: 0, max: 100, unit: "%", li: true,
+    series: [
+      { n: "Decatur", k: "d", p: [[2018, 32.1], [2019, 38.4], [2020, 21.8], [2021, 58.9], [2022, 56.0], [2023, 50.5], [2024, 45.3], [2025, 46.1], [2026, 43.3]] },
+      { n: "Illinois", k: "s", p: [[2018, 16.8], [2019, 17.5], [2020, 11.0], [2021, 21.1], [2022, 29.8], [2023, 28.3], [2024, 26.3], [2025, 25.4], [2026, 23.5]] }
+    ],
+    breaks: [],
+    notes: [],
+    src: [["Illinois Report Card", IRC]] },
+  { id: "low", title: "Low-income students",
+    sub: "Share of students from low-income families (free or reduced-price lunch eligible, public aid, or substitute care). The 1987 district report card put it at 32.5%.",
+    min: 0, max: 100, unit: "%", li: false,
+    series: [
+      { n: "Decatur", k: "d", p: LI.d }, { n: "Illinois", k: "s", p: LI.s }
+    ],
+    breaks: [],
+    notes: [],
+    src: [["ISBE Classic PDF report cards, 2003 to 2016", "https://www.illinoisreportcard.com/ClassicPDF.aspx"], ["Illinois Report Card, Low Income Students", "https://www.illinoisreportcard.com/District.aspx?source=studentcharacteristics&source2=lowincome&Districtid=39055061025"]] }
+];
+
+
+// Grade-level proficiency: GRADES[grade][subject] = {d: [[year, pct]], s: [[year, pct]]}
+const GRADES = {"3":{"ela":{"d":[[2006,53.3],[2007,58.8],[2008,65.8],[2009,67.2],[2010,69.7],[2011,67.4],[2012,63.6],[2013,44.9],[2014,42.2],[2015,12.5],[2016,16.1],[2017,14.5],[2018,9.5],[2019,9.0],[2021,4.7],[2022,3.9],[2023,6.4],[2024,4.1],[2025,12.6],[2026,11.6]],"s":[[2006,70.7],[2007,73.0],[2008,71.7],[2009,72.2],[2010,73.7],[2011,74.7],[2012,76.1],[2013,58.8],[2014,55.3],[2015,35.3],[2016,35.5],[2017,36.2],[2018,37.0],[2019,36.3],[2021,28.0],[2022,27.5],[2023,28.9],[2024,30.7],[2025,47.3],[2026,47.7]]},"math":{"d":[[2006,74.7],[2007,76.2],[2008,81.6],[2009,79.0],[2010,79.1],[2011,79.7],[2012,74.5],[2013,36.0],[2014,41.3],[2015,12.5],[2016,12.2],[2017,10.5],[2018,9.0],[2019,7.3],[2021,3.6],[2022,4.8],[2023,5.0],[2024,5.5],[2025,10.6],[2026,14.4]],"s":[[2006,85.6],[2007,86.8],[2008,85.1],[2009,85.2],[2010,86.3],[2011,87.3],[2012,87.7],[2013,54.9],[2014,55.6],[2015,34.5],[2016,39.6],[2017,39.2],[2018,37.8],[2019,40.6],[2021,30.6],[2022,33.9],[2023,33.0],[2024,33.8],[2025,49.6],[2026,49.2]]}},"4":{"ela":{"d":[[2006,55.0],[2007,56.5],[2008,63.0],[2009,65.3],[2010,64.0],[2011,66.7],[2012,58.8],[2013,46.2],[2014,39.7],[2015,21.2],[2016,13.8],[2017,15.0],[2018,13.4],[2019,11.7],[2021,4.0],[2022,6.5],[2023,6.6],[2024,10.8],[2025,17.8],[2026,20.0]],"s":[[2006,72.9],[2007,73.7],[2008,73.2],[2009,73.8],[2010,73.7],[2011,74.7],[2012,76.0],[2013,59.2],[2014,56.4],[2015,39.5],[2016,36.9],[2017,37.1],[2018,38.5],[2019,36.7],[2021,27.7],[2022,32.6],[2023,35.4],[2024,37.8],[2025,51.2],[2026,55.8]]},"math":{"d":[[2006,71.1],[2007,74.5],[2008,75.8],[2009,78.5],[2010,77.7],[2011,79.4],[2012,75.7],[2013,39.1],[2014,44.5],[2015,11.0],[2016,7.6],[2017,5.8],[2018,7.9],[2019,6.2],[2021,1.2],[2022,3.0],[2023,2.1],[2024,4.6],[2025,8.9],[2026,7.6]],"s":[[2006,84.8],[2007,86.4],[2008,84.6],[2009,85.7],[2010,86.0],[2011,87.7],[2012,88.1],[2013,60.2],[2014,63.5],[2015,27.9],[2016,30.5],[2017,30.8],[2018,31.5],[2019,33.5],[2021,23.2],[2022,26.2],[2023,27.8],[2024,28.4],[2025,42.5],[2026,42.0]]}},"5":{"ela":{"d":[[2006,52.6],[2007,49.2],[2008,61.9],[2009,63.8],[2010,66.1],[2011,67.1],[2012,65.4],[2013,44.4],[2014,43.3],[2015,16.0],[2016,15.1],[2017,12.8],[2018,9.8],[2019,13.8],[2021,4.3],[2022,6.7],[2023,7.3],[2024,7.5],[2025,16.9],[2026,17.4]],"s":[[2006,68.5],[2007,69.7],[2008,73.5],[2009,73.5],[2010,74.7],[2011,76.4],[2012,77.8],[2013,58.9],[2014,58.2],[2015,38.3],[2016,35.3],[2017,36.6],[2018,35.6],[2019,37.8],[2021,29.0],[2022,30.1],[2023,35.2],[2024,39.2],[2025,54.6],[2026,54.9]]},"math":{"d":[[2006,65.3],[2007,66.3],[2008,73.1],[2009,73.2],[2010,76.9],[2011,75.8],[2012,69.1],[2013,43.2],[2014,48.7],[2015,5.8],[2016,8.0],[2017,5.7],[2018,5.4],[2019,5.9],[2021,1.9],[2022,1.8],[2023,2.1],[2024,1.8],[2025,6.2],[2026,5.4]],"s":[[2006,78.6],[2007,82.5],[2008,81.4],[2009,82.4],[2010,83.4],[2011,84.0],[2012,83.6],[2013,59.4],[2014,64.4],[2015,26.9],[2016,31.7],[2017,29.6],[2018,30.8],[2019,29.8],[2021,23.7],[2022,23.9],[2023,25.6],[2024,26.8],[2025,36.5],[2026,36.2]]}},"6":{"ela":{"d":[[2006,62.7],[2007,65.9],[2008,67.5],[2009,73.7],[2010,76.5],[2011,78.5],[2012,69.0],[2013,45.0],[2014,39.6],[2015,18.8],[2016,15.9],[2017,14.8],[2018,12.2],[2019,11.4],[2021,4.5],[2022,5.2],[2023,6.7],[2024,12.0],[2025,17.8],[2026,22.1]],"s":[[2006,72.8],[2007,73.4],[2008,79.0],[2009,79.9],[2010,81.2],[2011,84.1],[2012,81.7],[2013,58.9],[2014,57.3],[2015,35.4],[2016,34.9],[2017,34.9],[2018,34.0],[2019,35.0],[2021,29.8],[2022,28.4],[2023,34.2],[2024,46.7],[2025,54.3],[2026,58.7]]},"math":{"d":[[2006,68.3],[2007,75.8],[2008,68.0],[2009,75.5],[2010,78.8],[2011,78.3],[2012,73.1],[2013,38.7],[2014,41.3],[2015,10.5],[2016,6.9],[2017,5.8],[2018,5.8],[2019,3.8],[2021,1.1],[2022,2.5],[2023,2.3],[2024,3.6],[2025,5.1],[2026,7.8]],"s":[[2006,79.1],[2007,81.4],[2008,82.6],[2009,82.4],[2010,84.6],[2011,84.0],[2012,85.0],[2013,59.6],[2014,60.1],[2015,27.2],[2016,28.7],[2017,28.1],[2018,26.9],[2019,25.3],[2021,21.5],[2022,20.4],[2023,23.5],[2024,24.8],[2025,32.7],[2026,36.3]]}},"7":{"ela":{"d":[[2006,51.9],[2007,54.4],[2008,65.8],[2009,59.3],[2010,65.4],[2011,65.0],[2012,61.7],[2013,34.7],[2014,37.5],[2015,15.7],[2016,16.8],[2017,13.1],[2018,14.6],[2019,12.5],[2021,3.7],[2022,5.5],[2023,6.8],[2024,8.8],[2025,15.4],[2026,15.9]],"s":[[2006,72.0],[2007,73.4],[2008,77.7],[2009,77.5],[2010,77.5],[2011,78.8],[2012,78.1],[2013,58.4],[2014,59.4],[2015,39.9],[2016,37.3],[2017,40.0],[2018,39.8],[2019,41.3],[2021,32.8],[2022,32.0],[2023,37.9],[2024,42.5],[2025,54.5],[2026,57.5]]},"math":{"d":[[2006,56.3],[2007,61.4],[2008,69.1],[2009,61.7],[2010,73.7],[2011,73.6],[2012,73.6],[2013,34.6],[2014,31.5],[2015,5.4],[2016,8.9],[2017,4.6],[2018,8.3],[2019,7.3],[2021,3.5],[2022,2.7],[2023,2.9],[2024,2.6],[2025,7.7],[2026,6.9]],"s":[[2006,76.1],[2007,79.4],[2008,80.4],[2009,82.8],[2010,84.4],[2011,84.3],[2012,84.6],[2013,59.0],[2014,57.7],[2015,27.5],[2016,27.3],[2017,27.2],[2018,30.7],[2019,29.9],[2021,26.1],[2022,25.8],[2023,26.9],[2024,28.7],[2025,37.0],[2026,39.6]]}},"8":{"ela":{"d":[[2006,60.3],[2007,67.2],[2008,65.5],[2009,70.9],[2010,70.1],[2011,73.7],[2012,72.0],[2013,37.1],[2014,31.0],[2015,15.1],[2016,16.4],[2017,15.9],[2018,13.2],[2019,15.9],[2021,8.0],[2022,6.3],[2023,9.7],[2024,13.9],[2025,19.3],[2026,24.0]],"s":[[2006,79.2],[2007,81.8],[2008,81.4],[2009,83.6],[2010,84.1],[2011,85.0],[2012,86.2],[2013,59.8],[2014,56.3],[2015,40.4],[2016,39.1],[2017,37.4],[2018,36.4],[2019,39.6],[2021,34.1],[2022,30.3],[2023,40.5],[2024,49.9],[2025,56.7],[2026,63.1]]},"math":{"d":[[2006,56.6],[2007,65.8],[2008,64.7],[2009,67.9],[2010,70.6],[2011,78.1],[2012,72.5],[2013,39.8],[2014,32.6],[2015,9.7],[2016,10.1],[2017,10.6],[2018,6.7],[2019,9.3],[2021,2.3],[2022,2.8],[2023,3.3],[2024,1.9],[2025,4.3],[2026,5.9]],"s":[[2006,78.2],[2007,81.3],[2008,80.4],[2009,81.7],[2010,83.7],[2011,86.3],[2012,85.0],[2013,58.9],[2014,59.9],[2015,32.1],[2016,31.8],[2017,32.3],[2018,30.5],[2019,32.6],[2021,26.0],[2022,23.1],[2023,25.8],[2024,28.1],[2025,32.9],[2026,34.7]]}},"11":{"ela":{"d":[[2004,47.6],[2005,50.7],[2006,41.8],[2007,41.8],[2008,32.6],[2009,47.3],[2010,46.5],[2011,39.8],[2012,36.0],[2013,33.7],[2014,38.7],[2015,14.1],[2016,7.3],[2017,18.7],[2018,17.4],[2019,11.4],[2021,11.2],[2022,13.0],[2023,12.0],[2024,10.2],[2025,19.4],[2026,17.3]],"s":[[2004,56.8],[2005,59.5],[2006,58.4],[2007,54.1],[2008,53.3],[2009,56.9],[2010,54.0],[2011,51.0],[2012,50.7],[2013,54.8],[2014,56.3],[2015,34.7],[2016,34.1],[2017,39.8],[2018,37.3],[2019,36.2],[2021,33.1],[2022,29.8],[2023,31.6],[2024,31.1],[2025,51.7],[2026,49.9]]},"math":{"d":[[2004,36.2],[2005,35.3],[2006,31.2],[2007,33.4],[2008,29.9],[2009,30.2],[2010,36.7],[2011,30.0],[2012,24.9],[2013,23.2],[2014,26.7],[2015,1.0],[2016,1.7],[2018,14.0],[2019,8.9],[2021,5.3],[2022,8.8],[2023,4.6],[2024,3.5],[2025,10.0],[2026,9.9]],"s":[[2004,53.1],[2005,52.8],[2006,53.6],[2007,52.7],[2008,53.0],[2009,51.6],[2010,52.7],[2011,51.3],[2012,51.6],[2013,51.8],[2014,52.4],[2015,18.7],[2016,21.8],[2018,34.8],[2019,34.4],[2021,29.3],[2022,28.8],[2023,26.7],[2024,26.1],[2025,39.3],[2026,39.8]]}},"9":{"ela":{"d":[[2025,35.4],[2026,36.6]],"s":[[2025,62.4],[2026,61.5]]},"math":{"d":[[2025,8.8],[2026,15.7]],"s":[[2025,38.0],[2026,42.1]]}},"10":{"ela":{"d":[[2025,37.1],[2026,27.9]],"s":[[2025,55.4],[2026,53.7]]},"math":{"d":[[2025,10.4],[2026,7.4]],"s":[[2025,34.6],[2026,36.4]]}}};
+const OVERALL = {
+  ela: { d: [[2012, 65], [2013, 42], [2014, 39], [2018, 12.6], [2019, 12.1], [2021, 5.6], [2022, 6.5], [2023, 7.8], [2024, 9.5], [2025, 16.7], [2026, 19.8]], s: [[2012, 79], [2013, 59], [2014, 57], [2018, 36.7], [2019, 37.4], [2021, 30.6], [2022, 29.9], [2023, 34.6], [2024, 39.4], [2025, 52.4], [2026, 55.4]] },
+  math: { d: [[2012, 71], [2013, 39], [2014, 40], [2018, 7.6], [2019, 6.9], [2021, 2.8], [2022, 3.7], [2023, 3.2], [2024, 3.4], [2025, 7.5], [2026, 8.6]], s: [[2012, 86], [2013, 59], [2014, 60], [2018, 31.5], [2019, 32.0], [2021, 25.8], [2022, 25.8], [2023, 26.9], [2024, 27.9], [2025, 38.4], [2026, 39.2]] }
+};
+const GRADE_OPTS = [["all", "All grades"], ["3", "Grade 3"], ["4", "Grade 4"], ["5", "Grade 5"], ["6", "Grade 6"], ["7", "Grade 7"], ["8", "Grade 8"], ["9", "Grade 9"], ["10", "Grade 10"], ["11", "Grade 11"]];
+const CUTS = { lower: [2012.5, 2014.5, 2018.5, 2024.5], hs: [2014.5, 2016.5, 2024.5], all: [2012.5, 2017.5, 2024.5] };
+const CUTLAB = { 2012.5: "Passing score raised", 2014.5: "PARCC", 2016.5: "SAT", 2017.5: "All-grade measure", 2018.5: "IAR", 2024.5: "New scale" };
+// Turn [[y, v]] into a series with a break at every cut and every missing year
+function withBreaks(pts, cuts) {
+  const out = [];
+  pts.forEach((p, i) => { if (i) { const prev = pts[i - 1][0]; if (p[0] - prev > 1 || cuts.some(c => c > prev && c < p[0])) out.push(null); } out.push(p); });
+  return out;
+}
+let grade = "all";
+const gradeBar = document.getElementById("gradeBar");
+gradeBar.innerHTML = GRADE_OPTS.map(([k, l]) => `<button type="button" data-g="${k}" aria-pressed="${k === grade}">${l}</button>`).join("");
+gradeBar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; grade = b.dataset.g; gradeBar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawGrade(); });
+
+function gradeConfig(sub) {
+  const isAll = grade === "all", hs = ["9", "10", "11"].includes(grade);
+  const src = isAll ? OVERALL[sub] : (GRADES[grade] || {})[sub] || { d: [], s: [] };
+  const cuts = isAll ? CUTS.all : hs ? CUTS.hs : CUTS.lower;
+  const series = [{ n: "Decatur", k: "d", p: withBreaks(src.d, cuts) }, { n: "Illinois", k: "s", p: withBreaks(src.s, cuts) }];
+  if (isAll) series.push(
+    { n: "Decatur 11th graders, SAT", k: "d", dash: true, p: sub === "ela" ? [[2017, 18.7], [2018, 17.4], [2019, 11.4], null, [2021, 11.2], [2022, 13.0], [2023, 12.0], [2024, 10.2]] : [[2018, 14.0], [2019, 8.9], null, [2021, 5.3], [2022, 8.8], [2023, 4.6], [2024, 3.5]] },
+    { n: "Illinois 11th graders, SAT", k: "s", dash: true, p: sub === "ela" ? [[2017, 39.8], [2018, 37.3], [2019, 36.2], null, [2021, 33.1], [2022, 29.8], [2023, 31.6], [2024, 31.1]] : [[2018, 34.8], [2019, 34.4], null, [2021, 29.3], [2022, 28.8], [2023, 26.7], [2024, 26.1]] });
+  const lo = Math.min(...src.d.map(p => p[0]).concat([2026]));
+  const notes = [];
+  return { id: "g" + sub, min: 0, max: 100, unit: "%", li: true, series, breaks: cuts.filter(c => c > Math.max(lo, 2003)).map(c => [c, hs && c === 2024.5 ? "ACT, new scale" : CUTLAB[c]]), notes, rows: isAll ? null : (hs ? 1 : 0) };
+}
+function summarize(sub) {
+  const isAll = grade === "all";
+  const src = isAll ? OVERALL[sub] : (GRADES[grade] || {})[sub];
+  if (!src || !src.d.length) return "No results for this grade.";
+  const last = src.d[src.d.length - 1], ls = src.s.find(p => p[0] === last[0]);
+  const recent = src.d.filter(p => p[0] >= 2015);
+  const best = recent.length ? recent.reduce((a, b) => b[1] > a[1] ? b : a) : null;
+  const name = isAll ? "All tested grades" : "Grade " + grade;
+  let t = `${name}: ${last[1]}% proficient in ${last[0]}` + (ls ? `, against ${ls[1]}% statewide.` : ".");
+  return t;
+}
+function drawGrade() {
+  const lbl = GRADE_OPTS.find(o => o[0] === grade)[1];
+  document.getElementById("gEtitle").textContent = "English, " + lbl.toLowerCase();
+  document.getElementById("gMtitle").textContent = "Math, " + lbl.toLowerCase();
+  document.getElementById("gEsum").textContent = summarize("ela");
+  document.getElementById("gMsum").textContent = summarize("math");
+  draw(gradeConfig("ela"), document.getElementById("gEsvg"));
+  draw(gradeConfig("math"), document.getElementById("gMsvg"));
+  const e = grade === "all" ? OVERALL.ela : GRADES[grade].ela, m = grade === "all" ? OVERALL.math : GRADES[grade].math;
+  const yrs = [...new Set([...e.d, ...m.d].map(p => p[0]))].sort((a, b) => a - b);
+  const f = (arr, y) => { const p = arr.find(q => q[0] === y); return p ? p[1] + "%" : ""; };
+  document.getElementById("gTable").innerHTML = `<thead><tr><th>Year</th><th>English, Decatur</th><th>English, Illinois</th><th>Math, Decatur</th><th>Math, Illinois</th></tr></thead><tbody>` + yrs.map(y => `<tr><td>${y}</td><td>${f(e.d, y)}</td><td>${f(e.s, y)}</td><td>${f(m.d, y)}</td><td>${f(m.s, y)}</td></tr>`).join("") + `</tbody>`;
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const tip = document.getElementById("tip");
+const showTip = (e, t) => { tip.textContent = t; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+const hideTip = () => { tip.style.display = "none"; };
+let showLI = false;
+
+const grid = document.getElementById("grid");
+grid.innerHTML = CHARTS.map(c => `<section class="card" id="c-${c.id}"><h2>${esc(c.title)}</h2><p class="sub">${esc(c.sub)}</p><svg role="img" aria-label="${esc(c.title)}"></svg><div class="src">Sources: ${c.src.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("; ")}</div></section>`).join("");
+
+const X0 = 2001.5, X1 = 2026.6;
+
+function draw(c, svgEl) {
+  const svg = svgEl || document.querySelector(`#c-${c.id} svg`);
+  const W = Math.max(320, svg.clientWidth || 620), H = 330;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  svg.innerHTML = "";
+  const L = 40, R = W < 520 ? 12 : 122, T = 44, B = 26, PW = W - L - R, PH = H - T - B;
+  const X = y => L + (Math.max(X0, Math.min(X1, y)) - X0) / (X1 - X0) * PW;
+  const Y = v => T + PH - (v - c.min) / (c.max - c.min) * PH;
+  const small = W < 520;
+
+  // Test era bands (two rows above the plot)
+  TESTS.forEach(t => {
+    if (t[2] <= X0 || t[1] >= X1) return;
+    if (c.rows != null && t[3] !== c.rows) return;
+    const xa = X(Math.max(t[1], X0)), xb = X(t[2]), y = 4 + (c.rows != null ? 0 : t[3]) * 18;
+    el("rect", { x: xa + 1, y, width: Math.max(2, xb - xa - 2), height: 15, rx: 3, fill: t[3] ? "var(--era2)" : "var(--era1)" }, svg);
+    if (xb - xa > 34) { const tx = el("text", { x: xa + 5, y: y + 11, "font-size": 10.5, "font-weight": 600, fill: "var(--era-ink)" }, svg); tx.textContent = t[0] + (xb - xa > 120 && t[4] ? "  " + (t[3] ? "11th grade" : "grades 3-8") : ""); }
+  });
+  // y grid
+  const step = c.max - c.min <= 10 ? 2 : c.max - c.min <= 50 ? 10 : 25;
+  for (let v = c.min; v <= c.max + 0.01; v += step) { el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--rule)" }, svg); const t = el("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }, svg); t.textContent = v + c.unit; }
+  // x axis
+  for (let y = 2002; y <= 2026; y += small ? 4 : 2) { const t = el("text", { x: X(y), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, svg); t.textContent = y; }
+  // breaks
+  c.breaks.forEach(([yr, lab], i) => { const x = X(yr); el("line", { x1: x, x2: x, y1: T - 4, y2: T + PH, stroke: "var(--muted)", "stroke-dasharray": "3 3" }, svg); if (!small) { const t = el("text", { x: x + 4, y: T + 10 + i * 13, "font-size": 10.5, fill: "var(--muted)" }, svg); t.textContent = lab; } });
+  const ends = [];
+  // low-income overlay
+  const lines = [];
+  if (c.li && showLI) { lines.push({ n: "Decatur low-income", col: "var(--li)", p: LI.d, li: true }, { n: "Illinois low-income", col: "var(--li-state)", p: LI.s, li: true }); }
+  c.series.forEach(s => lines.push({ n: s.n, col: s.k === "d" ? "var(--dist)" : "var(--state)", p: s.p, dash: s.dash, k: s.k }));
+  lines.forEach(s => {
+    let d = "", pen = false;
+    s.p.forEach(p => { if (!p || p[1] < c.min || p[1] > c.max) { pen = false; return; } d += (pen ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); pen = true; });
+    el("path", { d, fill: "none", stroke: s.col, "stroke-width": s.li ? 2 : s.k === "d" ? 2.6 : 2, opacity: s.li ? 0.75 : 1, "stroke-dasharray": s.li ? "1.5 3.5" : s.dash ? "5 4" : "none", "stroke-linecap": "round" }, svg);
+    s.p.forEach(p => {
+      if (!p || p[1] < c.min || p[1] > c.max) return;
+      const m = s.li ? el("rect", { x: X(p[0]) - 2.5, y: Y(p[1]) - 2.5, width: 5, height: 5, fill: s.col }, svg) : el("circle", { cx: X(p[0]), cy: Y(p[1]), r: s.dash ? 2.8 : 3.3, fill: s.dash ? "var(--panel)" : s.col, stroke: s.col, "stroke-width": 1.5 }, svg);
+      const hit = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 9, fill: "transparent" }, svg);
+      hit.addEventListener("mousemove", e => showTip(e, `${s.n}, ${p[0]}: ${p[1]}${c.unit}`)); hit.addEventListener("mouseleave", hideTip);
+      hit.addEventListener("click", e => showTip(e, `${s.n}, ${p[0]}: ${p[1]}${c.unit}`));
+    });
+    if (!s.dash) {
+      const last = [...s.p].reverse().find(p => p && p[1] >= c.min && p[1] <= c.max);
+      if (last) ends.push({ y: Y(last[1]), t: (s.li ? (s.n.startsWith("Decatur") ? "Low-income" : "IL low-income") : s.n) + " " + last[1] + c.unit, col: s.li ? s.col : s.k === "d" ? "var(--dist)" : "var(--state)", w: s.k === "d" && !s.li ? 600 : 400 });
+    }
+  });
+  if (!small) { ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13; ends.forEach(e => { const t = el("text", { x: W - R + 8, y: e.y + 4, "font-size": 11, "font-weight": e.w, fill: e.col }, svg); t.textContent = e.t; }); }
+  // callouts
+  if (!small) c.notes.forEach(([yr, v, txt, dx, dy]) => {
+    const x = X(yr), y = Y(v);
+    el("circle", { cx: x, cy: y, r: 6, fill: "none", stroke: "var(--note)", "stroke-width": 2 }, svg);
+    const tx = el("text", { x: x + dx, y: y + dy, "font-size": 11, "font-weight": 600, fill: "var(--note)" }, svg); tx.textContent = txt;
+  });
+}
+
+const drawAll = () => { CHARTS.forEach(c => draw(c)); drawGrade(); };
+const ro = new ResizeObserver(() => drawAll());
+ro.observe(grid); ro.observe(document.getElementById("dash"));
+drawAll();
+
+
+
+document.querySelector("#testTable tbody").innerHTML = TESTS.filter(t => t[4]).map(t => `<tr><td>${t[0]}</td><td class="yrs">${esc(t[4])}</td><td>${esc(t[5])}</td><td>${esc(t[6])} <em>What changed:</em> ${esc(t[7])}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
