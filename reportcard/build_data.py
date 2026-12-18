@@ -8,6 +8,7 @@ import json, re, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 SECTIONS = [
+    ("achievement", "Student achievement"),
     ("students", "Students"),
     ("environment", "Attendance, mobility and truancy"),
     ("outcomes", "Graduation and ACT"),
@@ -56,8 +57,8 @@ M = {
     "bmR": ("outcomes", "ACT college readiness benchmark met: reading", "%", "pct"),
     "bmS": ("outcomes", "ACT college readiness benchmark met: science", "%", "pct"),
     "bmAll": ("outcomes", "ACT college readiness benchmarks met: all four", "%", "pct"),
-    "compR": ("outcomes", "State tests composite: reading, meets or exceeds", "%", "pct"),
-    "compM": ("outcomes", "State tests composite: math, meets or exceeds", "%", "pct"),
+    "compR": ("achievement", "State tests composite: reading, meets or exceeds", "%", "pct"),
+    "compM": ("achievement", "State tests composite: math, meets or exceeds", "%", "pct"),
     "csK": ("classes", "Average class size: kindergarten", "", "num"),
     "cs1": ("classes", "Average class size: grade 1", "", "num"),
     "cs2": ("classes", "Average class size: grade 2", "", "num"),
@@ -187,6 +188,9 @@ def main():
             continue
         out.append({"id": k, "section": sec, "title": title, "unit": unit, "kind": kind,
                     "stateUnit": r["stateUnit"], "d": r["d"], "s": r["s"]})
+    ach = json.load(open(os.path.join(HERE, "achievement.json")))
+    out = [{"id": a["id"], "section": "achievement", "title": a["title"], "unit": "%", "kind": "pct", "stateUnit": False,
+            "d": [[y, v, ""] for y, v in a["d"]], "s": [[y, v, ""] for y, v in a["s"]], "breaks": a["breaks"], "test": True} for a in ach] + out
     years = sorted({p[0] for m in out for p in m["d"]})
     data = {
         "district": "Decatur SD 61",

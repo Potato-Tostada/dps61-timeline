@@ -143,6 +143,7 @@ const DIST_ONLY = m => m.kind === "count" || !m.s.length || m.id === "revTot" ||
 function srcLinks(m) {
   const ys = m.d.map(p => p[0]), a = Math.min(...ys), b = Math.max(...ys);
   const links = [];
+  if (m.test) return [["Classic PDF district report cards", CLASSIC], ["Illinois Report Card: test results", IRC]].map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
   if (a <= 2017) links.push([`ISBE report card data files, ${a} to ${Math.min(b, 2017)}`, DATALIB]);
   if (b >= 2018) links.push([`ISBE report card public data sets, ${Math.max(a, 2018)} to ${b}`, DATALIB]);
   if (a <= 2017) links.push([`${Math.min(b, 2017)} district report card (PDF)`, RCPDF(Math.min(b, 2017))]);
@@ -158,6 +159,7 @@ function sub(m) {
   if (m.kind === "usd") parts.push("dollars");
   if (DIST_ONLY(m) && m.s.length) parts.push("District 61 only; Illinois total in hover");
   if (m.stateUnit) parts.push("Illinois line is the average for unit districts");
+  if (m.breaks) parts.push("line breaks where the test or passing score changed");
   const fy = m.d.find(p => p[2]);
   if (fy) parts.push("data year lags report card year");
   return parts.join(" · ");
@@ -227,7 +229,7 @@ function draw(m) {
   series.forEach(s => {
     const col = s.k === "d" ? "var(--dist)" : "var(--state)";
     let d = "", prev = null;
-    s.p.forEach(p => { d += (prev !== null && p[0] - prev === 1 ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); prev = p[0]; });
+    s.p.forEach(p => { d += (prev !== null && p[0] - prev === 1 && !(s.m || m).breaks?.includes(p[0]) ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); prev = p[0]; });
     el("path", { d, fill: "none", stroke: col, "stroke-width": s.k === "d" ? 2.6 : 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
     s.p.forEach(p => {
       el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: col }, svg);
@@ -256,7 +258,7 @@ const COLS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "
 const unitKey = m => m.kind === "usd" ? "usd" : m.unit === "%" ? "pct" : m.kind === "count" ? "count" : "num:" + m.id.replace(/\d+$/, "");
 let cmp = { ids: [], who: "d", scale: "a" };
 try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("compare")) cmp.ids = h.get("compare").split(",").filter(id => MBY[id]).slice(0, 6); if (["d","s","b"].includes(h.get("show"))) cmp.who = h.get("show"); if (h.get("values") === "i") cmp.scale = "i"; } catch (e) {}
-if (!cmp.ids.length) cmp.ids = ["lowinc", "chronic", "grad"].filter(id => MBY[id]);
+if (!cmp.ids.length) cmp.ids = ["elaAll", "mathAll", "lowinc"].filter(id => MBY[id]);
 const cmpAdd = document.getElementById("cmpAdd"), cmpChips = document.getElementById("cmpChips"), cmpNote = document.getElementById("cmpNote"), cmpSvg = document.getElementById("cmpSvg");
 function cmpSync() {
   cmpAdd.innerHTML = `<option value="">${cmp.ids.length >= 6 ? "Six measures selected (remove one to add another)" : "Choose a measure"}</option>` + DATA.sections.map(s => {
@@ -325,7 +327,7 @@ function drawCompare() {
   series.forEach(s => {
     const col = COLS[s.i], dash = s.k === "s" ? "6 4" : null;
     let d = "", prev = null;
-    s.p.forEach(p => { d += (prev !== null && p[0] - prev === 1 ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); prev = p[0]; });
+    s.p.forEach(p => { d += (prev !== null && p[0] - prev === 1 && !(s.m || m).breaks?.includes(p[0]) ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); prev = p[0]; });
     const a = { d, fill: "none", stroke: col, "stroke-width": s.k === "d" ? 2.6 : 2, "stroke-linecap": "round", "stroke-linejoin": "round" }; if (dash) a["stroke-dasharray"] = dash;
     el("path", a, cmpSvg);
     s.p.forEach(p => {
