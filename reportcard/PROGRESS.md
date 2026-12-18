@@ -8,3 +8,8 @@ Status: FINISHED (2026-12-17)
 - build_data.py builds data.json and index.html from template.html (123 measures, 8 sections). Run: python3 build_data.py
 - Known gaps: 2013 file has no teacher fields; 2020 file's Hispanic-teacher value duplicated the Black-teacher value and was dropped;
   finance state values for EAV and tax rate are the unit-district average (2002-2017) and absent after 2017.
+
+## 1988-1994 newspaper data (added 2026-12-18)
+- newspaper_rc.txt: District/State figures transcribed from Herald & Review report card inserts and stories
+  (1989-10-25 A1, 1990-10-28 insert, 1991-10-27 insert, 1992-11-08 insert, 1993-10-27 A1, 1994-10-30 insert), read from Newspapers.com scans.
+- Not found or not in archive: 1986-1988 inserts, 1993 insert (Oct 31), 1995-2001 inserts. 1998 A1 story has relative statements only.

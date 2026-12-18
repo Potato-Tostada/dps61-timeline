@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 SECTIONS = [
     ("achievement", "Student achievement"),
+    ("igap", "IGAP test scores, 1989 to 1994"),
     ("students", "Students"),
     ("environment", "Attendance, mobility and truancy"),
     ("outcomes", "Graduation and ACT"),
@@ -145,6 +146,12 @@ M = {
     "iss": ("discipline", "Students with in-school suspensions", "%", "pct"),
     "expelP": ("discipline", "Students expelled", "%", "pct"),
     "ap": ("discipline", "Students in Advanced Placement courses", "%", "pct"),
+    "notProm": ("outcomes", "Students not promoted to the next grade (K-8)", "%", "pct"),
+    "collegePrep": ("outcomes", "High school graduates in a college preparatory program", "%", "pct"),
+    "generalEd": ("outcomes", "High school graduates in a general education program", "%", "pct"),
+    "vocEd": ("outcomes", "High school graduates in a vocational education program", "%", "pct"),
+    "actPctClass": ("outcomes", "Graduating class that took the ACT", "%", "pct"),
+    "tuition": ("finance", "Per capita tuition charge", "", "usd"),
 }
 
 
@@ -175,19 +182,58 @@ def load_txt(path, measures):
             if flag == "1" and sv is not None:
                 m["stateUnit"] = True
 
+IGAP_SUB = {"R": "reading", "M": "math", "W": "writing (6 to 32 scale)", "L": "language arts", "S": "science", "SS": "social science"}
+
+
+def load_news(path, raw, extra):
+    for l in open(path).read().split("\n"):
+        if not l.strip() or l.startswith("#"):
+            continue
+        parts = l.split("|")
+        if len(parts) < 4:
+            continue
+        yr, keytxt, d, s = int(parts[0]), parts[1], parts[2], parts[3]
+        key = keytxt.split(" ")[0].split("(")[0]
+        if " me" in keytxt or key in ("truantN",) and False:
+            continue
+        key = {"notPromoted": "notProm"}.get(key, key)
+        fy = ""
+        mfy = re.search(r"FY (\d{4}-\d{2})", keytxt)
+        if mfy:
+            fy = mfy.group(1)
+        m = raw.setdefault(key, {"d": [], "s": [], "stateUnit": False})
+        dv, sv = num(d), num(s)
+        if dv is not None and not any(p[0] == yr for p in m["d"]):
+            m["d"].append([yr, dv, fy])
+        if sv is not None and not any(p[0] == yr for p in m["s"]):
+            m["s"].append([yr, sv, fy])
+        m["np"] = True
+        mi = re.match(r"igap(SS|R|M|W|L|S)(\d+)$", key)
+        if mi and key not in extra:
+            extra[key] = ("igap", f"IGAP average score: {IGAP_SUB[mi.group(1)]}, grade {mi.group(2)}", "", "num")
+
 
 def main():
     raw = {}
     load_txt(os.path.join(HERE, "rc_2002_2017.txt"), raw)
     for extra in sorted(f for f in os.listdir(HERE) if re.match(r"rc_\d{4}_\d{4}\.txt$", f) and f != "rc_2002_2017.txt"):
         load_txt(os.path.join(HERE, extra), raw)
+    extra = {}
+    load_news(os.path.join(HERE, "newspaper_rc.txt"), raw, extra)
+    order = {"R": 0, "L": 1, "W": 2, "M": 3, "S": 4, "SS": 5}
+    for k in sorted(extra, key=lambda k: (int(re.search(r"\d+", k).group()), order[re.match(r"igap(SS|R|M|W|L|S)", k).group(1)])):
+        M[k] = extra[k]
     out = []
     for k, (sec, title, unit, kind) in M.items():
         r = raw.get(k)
         if not r or not r["d"]:
             continue
-        out.append({"id": k, "section": sec, "title": title, "unit": unit, "kind": kind,
-                    "stateUnit": r["stateUnit"], "d": r["d"], "s": r["s"]})
+        r["d"].sort(key=lambda p: p[0]); r["s"].sort(key=lambda p: p[0])
+        o = {"id": k, "section": sec, "title": title, "unit": unit, "kind": kind,
+             "stateUnit": r["stateUnit"], "d": r["d"], "s": r["s"]}
+        if r.get("np"):
+            o["np"] = True
+        out.append(o)
     ach = json.load(open(os.path.join(HERE, "achievement.json")))
     out = [{"id": a["id"], "section": "achievement", "title": a["title"], "unit": "%", "kind": "pct", "stateUnit": False,
             "d": [[y, v, ""] for y, v in a["d"]], "s": [[y, v, ""] for y, v in a["s"]], "breaks": a["breaks"], "test": True} for a in ach] + out
