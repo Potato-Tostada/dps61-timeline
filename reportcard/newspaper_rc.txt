@@ -1,0 +1,180 @@
+# Herald & Review printed report card inserts. Format: year|measure|district|state|source
+1992|truantN|117|34141|H&R 1992-11-08 p103
+1992|lowinc|38.7|32.0|p103
+1992|lep|0.1|4.8|p103
+1992|attend|93.3|93.6|p103
+1992|mobility|30.4|20.4|p103
+1992|notPromoted (1991-92)|2.5|1.2|p103
+1991|notPromoted (1990-91, from 1992 card)|2.5|1.3|p103
+1992|grad (1991-92)|73.6|80.8|p103
+1991|grad (1990-91, from 1992 card)|76.8|78.0|p103
+1992|white|66.9|65.6|p103
+1992|black|31.9|21.1|p103
+1992|hisp|0.5|10.4|p103
+1992|asian|0.7|2.8|p103
+1992|native|0.0|0.1|p103
+1992|enroll|13029|1815128|p103
+1992|parent|92.2|91.1|p103
+1992|tExp (years)|17|15.8|p104 (unit avg 16, large unit avg 16.2)
+1992|tBA|47.0|54.3|p104
+1992|tMA|53.0|45.5|p104
+1992|ptrE|20.9|19.8|p104
+1992|ptrH|22.0|17.5|p104
+1992|pad|278.2|251.6|p104
+1992|csHS|21.3|19.2|p104
+1992|csK|22.8|22.2|p104
+1992|cs1|24.2|22.7|p104
+1992|cs3|25.8|23.0|p104
+1992|cs6|27.0|24.1|p104
+1992|cs8|21.6|22.7|p104
+1992|tWhite|93.9|84.1|p104
+1992|tBlack|5.9|13.2|p104
+1992|tHisp|0.2|2.1|p104
+1992|tMale|25.1|27.6|p104
+1992|tFemale|74.9|72.4|p104
+1992|tFTE (teacher count)|577|105814|p104
+1992|minM3|45|51|p104
+1992|minM6|47|50|p104
+1992|minM8|43|47|p104
+1992|minS3|23|27|p104
+1992|minS6|38|40|p104
+1992|minS8|43|44|p104
+1992|minE3|154|147|p104
+1992|minE6|109|110|p104
+1992|minE8|43|90|p104
+1992|minSS3|23|28|p104
+1992|minSS6|41|42|p104
+1992|minSS8|43|44|p104
+# IGAP average scale scores (0-500); writing on a separate scale (6-32). p105
+1991|igapR3|244|249|1992 card p105 (1990-91 column)
+1992|igapR3|234|247|p105
+1991|igapM3|249|255|p105
+1992|igapM3|246|261|p105
+1992|igapS3|241|250|p105
+1991|igapW3|16.7|17.3|p105
+1992|igapW3|16.8|17.7|p105
+1991|igapR6|249|253|p105
+1992|igapR6|236|244|p105
+1991|igapM6|242|253|p105
+1992|igapM6|240|251|p105
+1991|igapW6|20.4|21.1|p105
+1992|igapW6|21.8|22.3|p105
+1992|igapS6|239|250|p105
+1991|igapR8|240|254|p105
+1992|igapR8|240|248|p105
+1991|igapW8|20.6|22.9|p105
+1992|igapW8|22.6|24.1|p105
+1991|igapM8|234|255|p105
+1992|igapM8|229|250|p105
+1992|igapS8|236|250|p105
+1991|igapR11 (grade 10 in later years; 1992 card labels 11th)|264|252|p106
+1992|igapR11|246|243|p106
+1992|igapW11|26.4|26.1|p106
+1991|igapM11|248|250|p106
+1992|igapM11|238|251|p106
+1992|igapS11|243|250|p106
+1991|actC|20.9|20.8|p106 (all tested)
+1992|actC|21.5|20.9|p106
+1992|actE|20.8|20.3|p106
+1992|actM|20.5|20.6|p106
+1992|actR|22.7|21.2|p106
+1992|actS|21.5|20.9|p106
+1992|actPctClass|58.3|61.9|p106
+1992|salT (1991-92, includes benefits; not comparable to earlier years per card)|31024|36508|p109
+1992|salA (1991-92, includes benefits)|51354|58540|p109
+1992|oepp (FY 1990-91)|3777|5066|p109
+1992|tuition per capita (FY 1990-91)|3241|4383|p109
+1992|fEd (FY 1990-91)|83.2|76.2|p109
+1992|fOBM|7.1|9.8|p109
+1992|fTr|4.2|3.6|p109
+1992|fDebt (bond and interest)|2.5|4.6|p109
+1992|fIMRF|3.0|1.7|p109
+1992|fCap (site and construction)|0.0|3.8|p109
+1992|expTot (FY 1990-91, these funds)|48435634||p109
+1991|truantN|130|34427|H&R 1991-10-27 p131
+1991|lowinc|37.0|29.1|p131
+1991|lep|0.2|4.4|p131
+1991|attend|93.8|93.5|p131
+1991|mobility|25.7|20.6|p131
+1990|notPromoted (1989-90)|1.7|1.7|p131
+1991|notPromoted (1990-91)|2.5|1.3|p131
+1991|collegePrep|51.5|62.4|p131
+1991|generalEd|31.1|16.1|p131
+1991|vocEd|17.4|21.5|p131
+1990|grad (1989-90)|77.3|78.4|p131
+1991|grad (1990-91)|76.8|78.0|p131
+1991|white|67.2|65.9|p131
+1991|black|31.7|21.4|p131
+1991|hisp|0.4|9.9|p131
+1991|asian|0.6|2.7|p131
+1991|native|0.1|0.1|p131
+1991|enroll|13001|1790742|p131
+1991|parent|84.1|84.7|p131
+1990|igapR3|253|257|H&R 1991-10-27 p133
+1990|igapM3|238|249|p133
+1990|igapL3 (language arts, 1-500)|214|250|p133
+1991|igapL3|262|275|p133
+1990|igapR6|245|249|p133
+1990|igapM6|238|252|p133
+1990|igapL6|215|250|p133
+1991|igapL6|261|274|p133
+1990|igapR8|252|254|H&R 1991-10-27 p134
+1990|igapM8|240|248|p134
+1990|igapL8|208|250|p134
+1991|igapL8|228|270|p134
+1990|igapR11|265|250|p134
+1990|actC|21.6|20.9|p134 (all tested, class of 1990)
+1991|actE|20.4|20.4|p134
+1991|actM|20.0|20.5|p134
+1991|actR|21.6|21.3|p134
+1991|actS|21.0|20.8|p134
+1991|actPctClass|59.9|60.3|p134
+1991|csK|22.5|22.5|H&R 1991-10-27 p136
+1991|cs1|25.5|22.6|p136
+1991|cs3|26.3|23.1|p136
+1991|cs6|26.1|23.7|p136
+1991|cs8|22.0|22.4|p136
+1991|csHS|22.2|19.0|p136
+1991|minM3|45|51|p136
+1991|minM6|47|50|p136
+1991|minM8|43|47|p136
+1991|minS3|22|27|p136
+1991|minS6|39|40|p136
+1991|minS8|43|43|p136
+1991|minE3|166|147|p136
+1991|minE6|108|110|p136
+1991|minE8|43|89|p136
+1991|minSS3|25|28|p136
+1991|minSS6|43|42|p136
+1991|minSS8|43|44|p136
+1991|tWhite|93.9|83.9|p136
+1991|tBlack|6.0|13.6|p136
+1991|tHisp|0.1|1.9|p136
+1991|tMale|26.2|28.0|p136
+1991|tFemale|73.8|72.0|p136
+1991|tFTE (teacher count)|572|104242|p136
+1991|tExp|16.7|15.7|p136
+1991|tBA|46.8|54.6|p136
+1991|tMA|53.2|45.2|p136
+1991|ptrE|20.9|19.9|p136
+1991|ptrH|22.1|17.0|p136
+1991|pad|270.9|248.5|p136
+1991|salT|29290|34709|H&R 1991-10-27 p137
+1991|salA|49776|55535|p137
+1991|oepp (FY 1989-90)|3489|4808|p137
+1991|tuition per capita (FY 1989-90)|2987|4103|p137
+1991|fEd (FY 1989-90)|84.1|73.9|p137
+1991|fOBM|6.3|9.6|p137
+1991|fTr|4.1|3.5|p137
+1991|fDebt|2.6|4.6|p137
+1991|fIMRF|2.8|1.6|p137
+1991|fCap (site and construction)|0.0|6.4|p137
+1991|expTot (FY 1989-90)|45373836||p137
+# 1989: H&R front page 1989-10-25 p28 (A1), story by Ron Ingram on 1989 report card
+1989|igapR8|227|255|H&R 1989-10-25 A1 chart
+1989|igapM8|223|250|A1 chart (first year state math averages computed)
+1989|igapR3|236|254|A1 chart
+1989|igapM3|236|250|A1 chart
+1989|lowinc|34.4|28.0|A1 text
+1988|lowinc|33.7|28.9|A1 text
+# text only, no scores: 1989 grade 6 reading 1 point above state; grade 6 math 9 below. 1988: grade 3 reading 1 above state, grade 8 2 below, grade 6 4 below. ACT 1989 just below state.
