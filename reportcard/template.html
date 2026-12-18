@@ -61,7 +61,7 @@ footer p { max-width: 100ch; }
 </header>
 <main id="main"></main>
 <footer>
-  <p>Sources: ISBE Illinois School Report Card data files (district and state fields, report card years 2002 to 2017), matched to the ISBE Classic PDF district report cards for Decatur SD 61 and to the Illinois Report Card district page.</p>
+  <p>Sources: ISBE Illinois School Report Card data files (district and state fields, report card years 2002 to 2017); ISBE Classic PDF district report cards for Decatur SD 61, 2018 to 2020; the Illinois Report Card district page. A measure shows a year only where the value could be read with its label.</p>
   <p id="cover"></p>
   <p>Prepared for the Board of Education, December 2026.</p>
 </footer>
@@ -112,7 +112,8 @@ function srcLinks(m) {
   const ys = m.d.map(p => p[0]), a = Math.min(...ys), b = Math.max(...ys);
   const links = [];
   if (a <= 2017) links.push([`ISBE report card data files, ${a} to ${Math.min(b, 2017)}`, DATALIB]);
-  links.push([`Classic PDF report card, ${b <= 2017 ? b : 2017}`, RCPDF(Math.min(b, 2017))]);
+  ys.filter(y => y >= 2018).forEach(y => links.push([`${y} district report card (PDF)`, RCPDF(y)]));
+  if (b <= 2017) links.push([`${b} district report card (PDF)`, RCPDF(b)]);
   links.push(["Classic PDF archive", CLASSIC]);
   links.push(["Illinois Report Card: Decatur SD 61", IRC]);
   return links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
