@@ -178,3 +178,121 @@
 1989|lowinc|34.4|28.0|A1 text
 1988|lowinc|33.7|28.9|A1 text
 # text only, no scores: 1989 grade 6 reading 1 point above state; grade 6 math 9 below. 1988: grade 3 reading 1 above state, grade 8 2 below, grade 6 4 below. ACT 1989 just below state.
+1994|truantN|156|42314|H&R 1994-10-30 p104
+1994|truant|1.3|2.4|p104
+1994|lowinc|43.3|33.5|p104
+1994|lep|0.1|5.2|p104
+1994|attend|92.3|93.2|p104
+1994|mobility|25.0|18.8|p104
+1994|dropout (1993-94)|9.5|7.0|p104
+1993|grad (1992-93)|74.6|81.4|p104
+1994|grad (1993-94)|68.0|78.0|p104
+1994|white|64.8|65.2|p104
+1994|black|34.2|20.7|p104
+1994|hisp|0.3|11.0|p104
+1994|asian|0.5|2.9|p104
+1994|native|0.1|0.1|p104
+1994|enroll|12543|1854222|p104
+1994|parent|93.2|93.2|p104
+1994|tExp|16.8|15.4|H&R 1994-10-30 p105
+1994|tBA|49.9|54.0|p105
+1994|tMA|50.1|45.8|p105
+1994|ptrE|20.5|19.9|p105
+1994|ptrH|21.6|18.2|p105
+1994|pad|263.7|262.3|p105
+1994|csK|23.8|22.7|p105
+1994|cs1|22.6|22.9|p105
+1994|cs3|24.7|23.7|p105
+1994|cs6|24.3|24.3|p105
+1994|cs8|19.8|23.9|p105
+1994|csHS|20.4|19.9|p105
+1994|minM3|46|52|p105
+1994|minM6|48|50|p105
+1994|minM8|45|47|p105
+1994|minS3|24|29|p105
+1994|minS6|39|41|p105
+1994|minS8|45|44|p105
+1994|minE3|154|148|p105
+1994|minE6|112|110|p105
+1994|minE8|45|91|p105
+1994|minSS3|23|29|p105
+1994|minSS6|40|43|p105
+1994|minSS8|45|44|p105
+1994|tWhite (teachers and administrators)|93.1|84.5|p105
+1994|tBlack|6.6|12.5|p105
+1994|tHisp|0.4|2.4|p105
+1994|tMale|24.3|26.3|p105
+1994|tFemale|75.7|73.7|p105
+1994|tFTE (teachers and administrators count)|565|106461|p105
+# 1994 card: IGAP scores plus state goal levels (% do not meet / meet / exceed). me = meets+exceeds
+1993|igapR3|237|245|H&R 1994-10-30 p106 (1992-93 column)
+1994|igapR3|248|255|p106
+1994|igapR3 me (dnm 26/26, meet 53/49, exceed 21/26)|74|75|p106
+1993|igapW3|16.5|17.7|p106
+1994|igapW3|17.0|18.7|p106
+1994|igapW3 me (dnm 24/12, meet 62/59, exc 14/28)|76|87|p106
+1993|igapM3|247|268|p106
+1994|igapM3|251|271|p106
+1994|igapM3 me (dnm 17/14, meet 68/65, exc 15/21)|83|86|p106
+1993|igapS4|237|250|p106
+1994|igapS4|231|246|p106
+1994|igapS4 me (dnm 18/17, meet 52/46, exc 30/37; state exceed partly cut off, 37 inferred from 100 total)|82|83|p106
+1993|igapSS4|236|250|p106
+1994|igapSS4|230|245|p106
+1994|igapSS4 me (dnm 24/22, meet 53/49, exc 23/29)|76|78|p106
+1993|igapR6|254|259|H&R 1994-10-30 p107
+1994|igapR6|257|263|p107
+1994|igapR6 me (dnm 27/25, meet 48/48, exc 25/27)|73|75|p107
+1993|igapW6|20.6|21.4|p107
+1994|igapW6|22.5|22.5|p107
+1994|igapW6 me (dnm 5/5, meet 59/58, exc 36/37)|95|95|p107
+1993|igapM6|241|257|p107
+1994|igapM6|248|263|p107
+1994|igapM6 me (dnm 20/16, meet 65/65, exc 15/19)|80|84|p107
+1993|igapS7|221|250|p107
+1994|igapS7|216|242|p107
+1994|igapS7 me (dnm 30/21, meet 52/51, exc 18/28)|70|79|p107
+1993|igapSS7|224|250|p107
+1994|igapSS7|224|248|p107
+1994|igapSS7 me (dnm 21/13, meet 57/56, exc 23/30)|80|86|p107
+1993|igapR8|246|258|p107
+1994|igapR8|242|260|p107
+1994|igapR8 me (dnm 33/26, meet 43/46, exc 24/28)|67|74|p107
+1993|igapW8|22.7|24|p107
+1994|igapW8|24.3|24.0|p107
+1994|igapW8 me (dnm 12/18, meet 64/56, exc 24/26)|88|82|p107
+1993|igapM8|247|266|p107
+1994|igapM8|251|273|p107
+1994|igapM8 me (dnm 25/18, meet 58/60, exc 17/22)|75|82|p107
+1993|igapR10|241|250|p107
+1994|igapR10|247|244|p107
+1994|igapR10 me (dnm 24/26, meet 44/42, exc 32/32)|76|74|p107
+1993|igapW10|23.8|25.1|p107
+1994|igapW10|25.6|25.3|p107
+1994|igapW10 me (dnm 44/50, meet 39/32, exc 17/18)|56|50|p107
+1993|igapM10|234|250|p107
+1994|igapM10|253|254|p107
+1994|igapM10 me (dnm 23/25, meet 54/51, exc 23/24)|77|75|p107
+1993|igapS11|260|257|p107
+1994|igapS11|249|256|p107
+1994|igapS11 me (dnm 27/25, meet 53/53, exc 20/22)|73|75|p107
+1993|igapSS11|265|250|p107
+1994|igapSS11|251|245|p107
+1994|igapSS11 me (dnm 11/14, meet 63/62, exc 26/25)|89|87|p107
+1993|actC|21.2|21.0|p107 (all tested)
+1994|actC|21.7|21.0|p107
+1994|actE|21.0|20.3|p107
+1994|actM|20.7|20.6|p107
+1994|actR|22.6|21.3|p107
+1994|actS|22.1|21.2|p107
+1994|actPctClass|60.1|62.4|p107
+1994|salT (1993-94)|34567|39545|H&R 1994-10-30 p110
+1994|salA (1993-94)|53960|63706|p110
+1994|oepp (FY 1992-93)|4027|5579|p110
+1994|fEd (FY 1992-93)|84.3|75.3|p110
+1994|fOBM|6.5|9.3|p110
+1994|fTr|4.1|3.5|p110
+1994|fDebt|2.2|5.0|p110
+1994|fIMRF|2.9|1.7|p110
+1994|fCap (site and construction)|0.0|5.0|p110
+1994|expTot (FY 1992-93)|50633504||p110
