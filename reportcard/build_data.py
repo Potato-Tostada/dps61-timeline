@@ -14,6 +14,8 @@ SECTIONS = [
     ("classes", "Class size and instructional time"),
     ("staff", "Teachers and staff"),
     ("finance", "Finances"),
+    ("kinder", "Kindergarten readiness"),
+    ("discipline", "Discipline and advanced coursework"),
 ]
 
 # id: (section, title, unit, kind, chart_group)
@@ -91,7 +93,7 @@ M = {
     "tBA": ("staff", "Teachers with a bachelor's degree", "%", "pct"),
     "tMA": ("staff", "Teachers with a master's degree or higher", "%", "pct"),
     "tRet": ("staff", "Teacher retention rate", "%", "pct"),
-    "emerg": ("staff", "Teachers with emergency or provisional credentials", "%", "pct"),
+    "emerg": ("staff", "Teachers with emergency, provisional or short-term licenses", "%", "pct"),
     "notHQ": ("staff", "Classes not taught by highly qualified teachers", "%", "pct"),
     "salT": ("staff", "Average teacher salary", "", "usd"),
     "salA": ("staff", "Average administrator salary", "", "usd"),
@@ -108,7 +110,7 @@ M = {
     "tax": ("finance", "Total tax rate (per $100 of EAV)", "", "num"),
     "revProp": ("finance", "Revenue share: local property taxes", "%", "pct"),
     "revOL": ("finance", "Revenue share: other local funding", "%", "pct"),
-    "revGSA": ("finance", "Revenue share: general state aid", "%", "pct"),
+    "revGSA": ("finance", "Revenue share: general state aid / evidence-based funding", "%", "pct"),
     "revOS": ("finance", "Revenue share: other state funding", "%", "pct"),
     "revFed": ("finance", "Revenue share: federal funding", "%", "pct"),
     "fInst": ("finance", "Expenditure by function: instruction", "%", "pct"),
@@ -123,6 +125,25 @@ M = {
     "fIMRF": ("finance", "Expenditure by fund: municipal retirement and Social Security", "%", "pct"),
     "fFire": ("finance", "Expenditure by fund: fire prevention and safety", "%", "pct"),
     "fCap": ("finance", "Expenditure by fund: capital projects", "%", "pct"),
+    "coll16": ("outcomes", "Graduates enrolled in college within 16 months", "%", "pct"),
+    "remed": ("outcomes", "Graduates needing remedial courses at community college", "%", "pct"),
+    "satR": ("outcomes", "SAT average score: reading and writing", "", "num"),
+    "satM": ("outcomes", "SAT average score: math", "", "num"),
+    "act11E": ("outcomes", "ACT average score, grade 11: English language arts", "", "num"),
+    "act11M": ("outcomes", "ACT average score, grade 11: math", "", "num"),
+    "act11S": ("outcomes", "ACT average score, grade 11: science", "", "num"),
+    "pe": ("classes", "Days of physical education per week", "", "num"),
+    "totPP": ("finance", "Total per-pupil expenditure (federal, state and local)", "", "usd"),
+    "ebf": ("finance", "Evidence-based funding: percent of adequacy", "%", "pct"),
+    "pension": ("finance", "Pension obligation per pupil", "", "usd"),
+    "kids3": ("kinder", "Kindergartners ready in all three areas", "%", "pct"),
+    "kidsSE": ("kinder", "Kindergartners ready: social and emotional", "%", "pct"),
+    "kidsLL": ("kinder", "Kindergartners ready: language and literacy", "%", "pct"),
+    "kidsM": ("kinder", "Kindergartners ready: math", "%", "pct"),
+    "oss": ("discipline", "Students with out-of-school suspensions", "%", "pct"),
+    "iss": ("discipline", "Students with in-school suspensions", "%", "pct"),
+    "expelP": ("discipline", "Students expelled", "%", "pct"),
+    "ap": ("discipline", "Students in Advanced Placement courses", "%", "pct"),
 }
 
 

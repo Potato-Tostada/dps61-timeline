@@ -51,7 +51,7 @@ footer p { max-width: 100ch; }
 <body>
 <header>
   <h1>Decatur Public Schools District 61: Illinois Report Card Measures Over Time</h1>
-  <p class="lede">Every district-level measure published on the Illinois school report card for Decatur SD 61 (RCDTS 39-055-0610-25), by report card year, District 61 against Illinois. Hover or tap a point for its value. Finance measures are reported with a lag; the hover shows the fiscal year each value describes.</p>
+  <p class="lede">Every district-level measure published on the Illinois school report card for Decatur SD 61 (RCDTS 39-055-0610-25), by report card year, District 61 against Illinois. Hover or tap a point for its value. Finance measures are reported with a lag; for 2002 to 2017 the hover shows the fiscal year each value describes.</p>
   <div class="legend">
     <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--dist)" stroke-width="2.6"/></svg>District 61</span>
     <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--state)" stroke-width="2"/></svg>Illinois</span>
@@ -61,7 +61,7 @@ footer p { max-width: 100ch; }
 </header>
 <main id="main"></main>
 <footer>
-  <p>Sources: ISBE Illinois School Report Card data files (district and state fields, report card years 2002 to 2017); ISBE Classic PDF district report cards for Decatur SD 61, 2018 to 2020; the Illinois Report Card district page. A measure shows a year only where the value could be read with its label.</p>
+  <p>Sources: ISBE Illinois School Report Card data files (district and state fields, report card years 2002 to 2017) and ISBE Report Card public data sets (2018 to 2026), from the ISBE Report Card Data Library; the Illinois Report Card district page. A measure shows a year only where the file reports a value for it.</p>
   <p id="cover"></p>
   <p>Prepared for the Board of Education, December 2026.</p>
 </footer>
@@ -112,9 +112,8 @@ function srcLinks(m) {
   const ys = m.d.map(p => p[0]), a = Math.min(...ys), b = Math.max(...ys);
   const links = [];
   if (a <= 2017) links.push([`ISBE report card data files, ${a} to ${Math.min(b, 2017)}`, DATALIB]);
-  ys.filter(y => y >= 2018).forEach(y => links.push([`${y} district report card (PDF)`, RCPDF(y)]));
-  if (b <= 2017) links.push([`${b} district report card (PDF)`, RCPDF(b)]);
-  links.push(["Classic PDF archive", CLASSIC]);
+  if (b >= 2018) links.push([`ISBE report card public data sets, ${Math.max(a, 2018)} to ${b}`, DATALIB]);
+  if (a <= 2017) links.push([`${Math.min(b, 2017)} district report card (PDF)`, RCPDF(Math.min(b, 2017))]);
   links.push(["Illinois Report Card: Decatur SD 61", IRC]);
   return links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
 }
