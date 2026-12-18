@@ -1,0 +1,181 @@
+"""Build reportcard/data.json from rc_2002_2017.txt (and any later-year files added later).
+
+Each measure: id, section, title, unit, kind ("pct", "num", "usd", "count"), and
+series d (District 61) / s (Illinois) as [reportCardYear, value, dataYear].
+"""
+import json, re, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+SECTIONS = [
+    ("students", "Students"),
+    ("environment", "Attendance, mobility and truancy"),
+    ("outcomes", "Graduation and ACT"),
+    ("classes", "Class size and instructional time"),
+    ("staff", "Teachers and staff"),
+    ("finance", "Finances"),
+]
+
+# id: (section, title, unit, kind, chart_group)
+M = {
+    "enroll": ("students", "Total enrollment", "", "count"),
+    "white": ("students", "White students", "%", "pct"),
+    "black": ("students", "Black students", "%", "pct"),
+    "hisp": ("students", "Hispanic students", "%", "pct"),
+    "asian": ("students", "Asian students", "%", "pct"),
+    "native": ("students", "American Indian students", "%", "pct"),
+    "pacific": ("students", "Native Hawaiian or Pacific Islander students", "%", "pct"),
+    "multi": ("students", "Multiracial students", "%", "pct"),
+    "lowinc": ("students", "Low-income students", "%", "pct"),
+    "lep": ("students", "English learners (limited English proficient)", "%", "pct"),
+    "iep": ("students", "Students with IEPs", "%", "pct"),
+    "homeless": ("students", "Homeless students", "%", "pct"),
+    "attend": ("environment", "Attendance rate", "%", "pct"),
+    "mobility": ("environment", "Student mobility rate", "%", "pct"),
+    "truant": ("environment", "Chronic truancy rate", "%", "pct"),
+    "truantN": ("environment", "Chronic truants (number of students)", "", "count"),
+    "parent": ("environment", "Parental involvement (contact with parents)", "%", "pct"),
+    "days": ("environment", "Days of instruction in the school year", "", "num"),
+    "dropout": ("outcomes", "High school dropout rate", "%", "pct"),
+    "grad": ("outcomes", "Graduation rate (4-year)", "%", "pct"),
+    "grad5": ("outcomes", "Graduation rate (5-year)", "%", "pct"),
+    "actC": ("outcomes", "ACT composite score", "", "num"),
+    "actE": ("outcomes", "ACT English score", "", "num"),
+    "actM": ("outcomes", "ACT math score", "", "num"),
+    "actR": ("outcomes", "ACT reading score", "", "num"),
+    "actS": ("outcomes", "ACT science score", "", "num"),
+    "ready": ("outcomes", "Graduates ready for college coursework", "%", "pct"),
+    "bmE": ("outcomes", "ACT college readiness benchmark met: English", "%", "pct"),
+    "bmM": ("outcomes", "ACT college readiness benchmark met: math", "%", "pct"),
+    "bmR": ("outcomes", "ACT college readiness benchmark met: reading", "%", "pct"),
+    "bmS": ("outcomes", "ACT college readiness benchmark met: science", "%", "pct"),
+    "bmAll": ("outcomes", "ACT college readiness benchmarks met: all four", "%", "pct"),
+    "compR": ("outcomes", "State tests composite: reading, meets or exceeds", "%", "pct"),
+    "compM": ("outcomes", "State tests composite: math, meets or exceeds", "%", "pct"),
+    "csK": ("classes", "Average class size: kindergarten", "", "num"),
+    "cs1": ("classes", "Average class size: grade 1", "", "num"),
+    "cs2": ("classes", "Average class size: grade 2", "", "num"),
+    "cs3": ("classes", "Average class size: grade 3", "", "num"),
+    "cs4": ("classes", "Average class size: grade 4", "", "num"),
+    "cs5": ("classes", "Average class size: grade 5", "", "num"),
+    "cs6": ("classes", "Average class size: grade 6", "", "num"),
+    "cs7": ("classes", "Average class size: grade 7", "", "num"),
+    "cs8": ("classes", "Average class size: grade 8", "", "num"),
+    "csHS": ("classes", "Average class size: high school", "", "num"),
+    "csAll": ("classes", "Average class size: all grades", "", "num"),
+    "minM3": ("classes", "Minutes per day, grade 3: math", "", "num"),
+    "minS3": ("classes", "Minutes per day, grade 3: science", "", "num"),
+    "minE3": ("classes", "Minutes per day, grade 3: English", "", "num"),
+    "minSS3": ("classes", "Minutes per day, grade 3: social science", "", "num"),
+    "minM6": ("classes", "Minutes per day, grade 6: math", "", "num"),
+    "minS6": ("classes", "Minutes per day, grade 6: science", "", "num"),
+    "minE6": ("classes", "Minutes per day, grade 6: English", "", "num"),
+    "minSS6": ("classes", "Minutes per day, grade 6: social science", "", "num"),
+    "minM8": ("classes", "Minutes per day, grade 8: math", "", "num"),
+    "minS8": ("classes", "Minutes per day, grade 8: science", "", "num"),
+    "minE8": ("classes", "Minutes per day, grade 8: English", "", "num"),
+    "minSS8": ("classes", "Minutes per day, grade 8: social science", "", "num"),
+    "tFTE": ("staff", "Teachers (full-time equivalent)", "", "count"),
+    "tWhite": ("staff", "White teachers", "%", "pct"),
+    "tBlack": ("staff", "Black teachers", "%", "pct"),
+    "tHisp": ("staff", "Hispanic teachers", "%", "pct"),
+    "tAsian": ("staff", "Asian teachers", "%", "pct"),
+    "tMulti": ("staff", "Multiracial teachers", "%", "pct"),
+    "tMale": ("staff", "Male teachers", "%", "pct"),
+    "tFemale": ("staff", "Female teachers", "%", "pct"),
+    "tExp": ("staff", "Average teaching experience (years)", "", "num"),
+    "tBA": ("staff", "Teachers with a bachelor's degree", "%", "pct"),
+    "tMA": ("staff", "Teachers with a master's degree or higher", "%", "pct"),
+    "tRet": ("staff", "Teacher retention rate", "%", "pct"),
+    "emerg": ("staff", "Teachers with emergency or provisional credentials", "%", "pct"),
+    "notHQ": ("staff", "Classes not taught by highly qualified teachers", "%", "pct"),
+    "salT": ("staff", "Average teacher salary", "", "usd"),
+    "salA": ("staff", "Average administrator salary", "", "usd"),
+    "ptrE": ("staff", "Pupil-teacher ratio: elementary", "", "num"),
+    "ptrH": ("staff", "Pupil-teacher ratio: high school", "", "num"),
+    "pcs": ("staff", "Pupil-certified staff ratio", "", "num"),
+    "pad": ("staff", "Pupil-administrator ratio", "", "num"),
+    "prin": ("staff", "Principal turnover (principals in the last six years)", "", "num"),
+    "revTot": ("finance", "Total revenue", "", "usd"),
+    "expTot": ("finance", "Total expenditures", "", "usd"),
+    "oepp": ("finance", "Operating expenditure per pupil", "", "usd"),
+    "iepp": ("finance", "Instructional expenditure per pupil", "", "usd"),
+    "eav": ("finance", "Equalized assessed valuation per pupil", "", "usd"),
+    "tax": ("finance", "Total tax rate (per $100 of EAV)", "", "num"),
+    "revProp": ("finance", "Revenue share: local property taxes", "%", "pct"),
+    "revOL": ("finance", "Revenue share: other local funding", "%", "pct"),
+    "revGSA": ("finance", "Revenue share: general state aid", "%", "pct"),
+    "revOS": ("finance", "Revenue share: other state funding", "%", "pct"),
+    "revFed": ("finance", "Revenue share: federal funding", "%", "pct"),
+    "fInst": ("finance", "Expenditure by function: instruction", "%", "pct"),
+    "fAdm": ("finance", "Expenditure by function: general administration", "%", "pct"),
+    "fSup": ("finance", "Expenditure by function: supporting services", "%", "pct"),
+    "fOth": ("finance", "Expenditure by function: other", "%", "pct"),
+    "fEd": ("finance", "Expenditure by fund: education", "%", "pct"),
+    "fOBM": ("finance", "Expenditure by fund: operations and maintenance", "%", "pct"),
+    "fTr": ("finance", "Expenditure by fund: transportation", "%", "pct"),
+    "fDebt": ("finance", "Expenditure by fund: debt service", "%", "pct"),
+    "fTort": ("finance", "Expenditure by fund: tort", "%", "pct"),
+    "fIMRF": ("finance", "Expenditure by fund: municipal retirement and Social Security", "%", "pct"),
+    "fFire": ("finance", "Expenditure by fund: fire prevention and safety", "%", "pct"),
+    "fCap": ("finance", "Expenditure by fund: capital projects", "%", "pct"),
+}
+
+
+def num(s):
+    s = s.strip().replace("$", "").replace(",", "")
+    if not s:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def load_txt(path, measures):
+    lines = [l for l in open(path).read().split("\n") if l.strip()]
+    keys = lines[0].split(" ", 1)[1].split(",")
+    for l in lines[1:]:
+        tag, body = l.split(" ", 1)
+        yr = int(tag[1:])
+        for k, f in zip(keys, body.split("~")):
+            d, s, fy, flag = (f.split("^") + ["", "", "", "0"])[:4]
+            m = measures.setdefault(k, {"d": [], "s": [], "stateUnit": False})
+            dv, sv = num(d), num(s)
+            if dv is not None:
+                m["d"].append([yr, dv, fy])
+            if sv is not None:
+                m["s"].append([yr, sv, fy])
+            if flag == "1" and sv is not None:
+                m["stateUnit"] = True
+
+
+def main():
+    raw = {}
+    load_txt(os.path.join(HERE, "rc_2002_2017.txt"), raw)
+    for extra in sorted(f for f in os.listdir(HERE) if re.match(r"rc_\d{4}_\d{4}\.txt$", f) and f != "rc_2002_2017.txt"):
+        load_txt(os.path.join(HERE, extra), raw)
+    out = []
+    for k, (sec, title, unit, kind) in M.items():
+        r = raw.get(k)
+        if not r or not r["d"]:
+            continue
+        out.append({"id": k, "section": sec, "title": title, "unit": unit, "kind": kind,
+                    "stateUnit": r["stateUnit"], "d": r["d"], "s": r["s"]})
+    years = sorted({p[0] for m in out for p in m["d"]})
+    data = {
+        "district": "Decatur SD 61",
+        "rcdts": "39-055-0610-25",
+        "years": [years[0], years[-1]],
+        "sections": [{"id": a, "title": b} for a, b in SECTIONS],
+        "measures": out,
+    }
+    json.dump(data, open(os.path.join(HERE, "data.json"), "w"), separators=(",", ":"))
+    tpl = open(os.path.join(HERE, "template.html")).read()
+    page = tpl.replace("/*DATA*/", json.dumps(data, separators=(",", ":")))
+    open(os.path.join(HERE, "index.html"), "w").write(page)
+    print(len(out), "measures", years[0], "-", years[-1])
+
+
+if __name__ == "__main__":
+    main()

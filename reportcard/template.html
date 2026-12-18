@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>District 61 Report Card Measures Over Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --ink: #18212f; --muted: #5b6678; --rule: #d6dce5; --accent: #23466e;
+  --dist: #1f5fbf; --state: #d9730d;
+  --display: "Source Serif 4", Georgia, serif; --body: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #11161e; --panel: #19202b; --ink: #e7ebf1; --muted: #a2adbd; --rule: #2c3644; --accent: #8db4e2;
+  --dist: #6ea8ff; --state: #ffa14a; color-scheme: dark; } }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); overflow-x: clip; }
+header, main, footer { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 28px; padding-bottom: 6px; }
+h1 { font: 700 30px/1.15 var(--display); margin: 0 0 6px; text-wrap: balance; }
+h2 { font: 600 19px/1.25 var(--display); margin: 0 0 2px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 82ch; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
+.picker button { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: 500 14px var(--body); padding: 8px 14px; border-radius: 6px; cursor: pointer; min-height: 40px; }
+.picker button[aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.jump select { font: 14px var(--body); padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); color: var(--ink); max-width: 100%; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sechead { font: 600 22px/1.2 var(--display); margin: 26px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin: 12px 0; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px 12px; scroll-margin-top: 12px; }
+.card.hl { outline: 2px solid var(--accent); }
+.card .sub { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+.card svg { display: block; width: 100%; }
+.card .src { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.card .src a { color: var(--accent); }
+svg text { font-family: var(--body); }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 5px; max-width: 300px; z-index: 40; display: none; }
+footer { color: var(--muted); font-size: 13px; padding-bottom: 32px; }
+footer p { max-width: 100ch; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Decatur Public Schools District 61: Illinois Report Card Measures Over Time</h1>
+  <p class="lede">Every district-level measure published on the Illinois school report card for Decatur SD 61 (RCDTS 39-055-0610-25), by report card year, District 61 against Illinois. Hover or tap a point for its value. Finance measures are reported with a lag; the hover shows the fiscal year each value describes.</p>
+  <div class="legend">
+    <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--dist)" stroke-width="2.6"/></svg>District 61</span>
+    <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--state)" stroke-width="2"/></svg>Illinois</span>
+  </div>
+  <div class="picker" role="group" aria-label="Section" id="picker"></div>
+  <label class="jump">Measure <select id="jump"></select></label>
+</header>
+<main id="main"></main>
+<footer>
+  <p>Sources: ISBE Illinois School Report Card data files (district and state fields, report card years 2002 to 2017), matched to the ISBE Classic PDF district report cards for Decatur SD 61 and to the Illinois Report Card district page.</p>
+  <p id="cover"></p>
+  <p>Prepared for the Board of Education, December 2026.</p>
+</footer>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = /*DATA*/;
+const IRC = "https://www.illinoisreportcard.com/District.aspx?districtId=39055061025";
+const CLASSIC = "https://www.illinoisreportcard.com/ClassicPDF.aspx";
+const DATALIB = "https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx";
+const RCPDF = y => "https://apps.isbe.net/ereportcard/publicsite/getReport.aspx?year=" + y + "&code=390550610_e.pdf";
+const X0 = 2001.5, X1 = 2026.5;
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const tip = document.getElementById("tip");
+const showTip = (e, t) => { tip.textContent = t; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+const hideTip = () => { tip.style.display = "none"; };
+
+function fmt(m, v, short) {
+  if (v == null) return "";
+  if (m.kind === "usd") {
+    if (short && Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M";
+    if (short && Math.abs(v) >= 1e4) return "$" + Math.round(v / 1e3) + "k";
+    return "$" + Math.round(v).toLocaleString("en-US");
+  }
+  if (m.kind === "count") {
+    if (short && v >= 1e4) return Math.round(v / 1e3) + "k";
+    return Math.round(v).toLocaleString("en-US");
+  }
+  const s = Number.isInteger(v) && m.kind !== "pct" ? String(v) : (Math.abs(v) >= 100 && m.kind !== "pct" ? v.toFixed(1) : String(+v.toFixed(2)));
+  return s + m.unit;
+}
+
+function niceTicks(lo, hi) {
+  if (hi === lo) { hi = lo + 1; lo = Math.max(0, lo - 1); }
+  const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => raw <= s);
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, out = [];
+  for (let v = a; v <= b + step / 2; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+
+// counts (enrollment, totals) are drawn for District 61 only; Illinois value is in the hover
+const DIST_ONLY = m => m.kind === "count" || !m.s.length || m.id === "revTot" || m.id === "expTot";
+
+function srcLinks(m) {
+  const ys = m.d.map(p => p[0]), a = Math.min(...ys), b = Math.max(...ys);
+  const links = [];
+  if (a <= 2017) links.push([`ISBE report card data files, ${a} to ${Math.min(b, 2017)}`, DATALIB]);
+  links.push([`Classic PDF report card, ${b <= 2017 ? b : 2017}`, RCPDF(Math.min(b, 2017))]);
+  links.push(["Classic PDF archive", CLASSIC]);
+  links.push(["Illinois Report Card: Decatur SD 61", IRC]);
+  return links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
+}
+
+function sub(m) {
+  const parts = [];
+  const ys = m.d.map(p => p[0]);
+  parts.push(`${Math.min(...ys)} to ${Math.max(...ys)}`);
+  if (m.unit === "%") parts.push("percent");
+  if (m.kind === "usd") parts.push("dollars");
+  if (DIST_ONLY(m) && m.s.length) parts.push("District 61 only; Illinois total in hover");
+  if (m.stateUnit) parts.push("Illinois line is the average for unit districts");
+  const fy = m.d.find(p => p[2]);
+  if (fy) parts.push("data year lags report card year");
+  return parts.join(" · ");
+}
+
+const main = document.getElementById("main");
+const picker = document.getElementById("picker");
+const jump = document.getElementById("jump");
+let section = "all";
+
+main.innerHTML = DATA.sections.map(s => {
+  const ms = DATA.measures.filter(m => m.section === s.id);
+  if (!ms.length) return "";
+  return `<div class="sec" data-sec="${s.id}"><h2 class="sechead">${esc(s.title)}</h2><div class="grid">` +
+    ms.map(m => `<section class="card" id="m-${m.id}"><h2>${esc(m.title)}</h2><p class="sub">${esc(sub(m))}</p><svg role="img" aria-label="${esc(m.title)}, District 61 and Illinois by year"></svg><div class="src">Sources: ${srcLinks(m)}</div></section>`).join("") +
+    `</div></div>`;
+}).join("");
+
+picker.innerHTML = [["all", "All sections"], ...DATA.sections.filter(s => DATA.measures.some(m => m.section === s.id)).map(s => [s.id, s.title])]
+  .map(([id, t]) => `<button type="button" data-s="${id}" aria-pressed="${id === "all"}">${esc(t)}</button>`).join("");
+function setSection(id) {
+  section = id;
+  picker.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === id));
+  main.querySelectorAll(".sec").forEach(d => d.hidden = !(id === "all" || d.dataset.sec === id));
+  fillJump();
+  drawAll();
+}
+picker.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setSection(b.dataset.s); });
+function fillJump() {
+  const ms = DATA.measures.filter(m => section === "all" || m.section === section);
+  jump.innerHTML = `<option value="">Go to a measure (${ms.length})</option>` + DATA.sections.map(s => {
+    const g = ms.filter(m => m.section === s.id);
+    return g.length ? `<optgroup label="${esc(s.title)}">${g.map(m => `<option value="${m.id}">${esc(m.title)}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+}
+jump.addEventListener("change", () => {
+  const id = jump.value; if (!id) return;
+  const card = document.getElementById("m-" + id);
+  document.querySelectorAll(".card.hl").forEach(c => c.classList.remove("hl"));
+  card.classList.add("hl"); card.scrollIntoView({ block: "start" });
+});
+
+function draw(m) {
+  const card = document.getElementById("m-" + m.id);
+  if (!card || card.offsetParent === null) return;
+  const svg = card.querySelector("svg");
+  const W = Math.max(300, svg.clientWidth || 520), H = 260;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  svg.innerHTML = "";
+  const small = W < 480;
+  const distOnly = DIST_ONLY(m);
+  const series = [{ n: "District 61", k: "d", p: m.d }];
+  if (!distOnly) series.push({ n: "Illinois", k: "s", p: m.s });
+  const vals = series.flatMap(s => s.p.map(p => p[1]));
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (m.unit === "%" ) { lo = Math.max(0, lo - (hi - lo) * 0.1); hi = Math.min(100, hi + (hi - lo) * 0.1); }
+  else { const pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.1 || 1; lo = Math.max(0, lo - pad); hi = hi + pad; }
+  const ticks = niceTicks(lo, hi);
+  const ymin = ticks[0], ymax = ticks[ticks.length - 1];
+  const L = m.kind === "usd" || m.kind === "count" ? 52 : 40, R = small ? 12 : 96, T = 12, B = 26, PW = W - L - R, PH = H - T - B;
+  const X = y => L + (y - X0) / (X1 - X0) * PW;
+  const Y = v => T + PH - (v - ymin) / (ymax - ymin) * PH;
+  ticks.forEach(v => { el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--rule)" }, svg); const t = el("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }, svg); t.textContent = fmt(m, v, true); });
+  for (let y = 2002; y <= 2026; y += small ? 6 : 4) { const t = el("text", { x: X(y), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, svg); t.textContent = y; }
+  const stateAt = y => { const p = m.s.find(q => q[0] === y); return p ? p[1] : null; };
+  const ends = [];
+  series.forEach(s => {
+    const col = s.k === "d" ? "var(--dist)" : "var(--state)";
+    let d = "", prev = null;
+    s.p.forEach(p => { d += (prev !== null && p[0] - prev === 1 ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); prev = p[0]; });
+    el("path", { d, fill: "none", stroke: col, "stroke-width": s.k === "d" ? 2.6 : 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    s.p.forEach(p => {
+      el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: col }, svg);
+      let t = `${s.n}, ${p[0]}: ${fmt(m, p[1])}`;
+      if (p[2]) t += ` (data year ${p[2]})`;
+      if (distOnly && s.k === "d" && stateAt(p[0]) != null) t += `; Illinois ${fmt(m, stateAt(p[0]))}`;
+      const hit = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 9, fill: "transparent" }, svg);
+      hit.addEventListener("mousemove", e => showTip(e, t)); hit.addEventListener("mouseleave", hideTip); hit.addEventListener("click", e => showTip(e, t));
+    });
+    const last = s.p[s.p.length - 1];
+    if (last) ends.push({ y: Y(last[1]), x: X(last[0]), t: fmt(m, last[1], true), col, w: s.k === "d" ? 600 : 400 });
+  });
+  if (!small) { ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13; ends.forEach(e => { const t = el("text", { x: e.x + 7, y: e.y + 4, "font-size": 11, "font-weight": e.w, fill: e.col }, svg); t.textContent = e.t; }); }
+}
+
+const drawAll = () => DATA.measures.forEach(draw);
+let raf = 0;
+new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawAll); }).observe(main);
+document.getElementById("cover").textContent = `Coverage: ${DATA.measures.length} measures, report card years ${DATA.years[0]} to ${DATA.years[1]}.`;
+fillJump();
+drawAll();
+</script>
+</body>
+</html>
