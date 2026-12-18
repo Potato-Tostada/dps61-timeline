@@ -143,6 +143,7 @@ const DIST_ONLY = m => m.kind === "count" || !m.s.length || m.id === "revTot" ||
 function srcLinks(m) {
   const ys = m.d.map(p => p[0]), a = Math.min(...ys), b = Math.max(...ys);
   const links = [];
+  if (m.src) return m.src.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
   if (m.test) return [["Classic PDF district report cards", CLASSIC], ["Illinois Report Card: test results", IRC]].map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("; ");
   if (a <= 2017) links.push([`ISBE report card data files, ${a} to ${Math.min(b, 2017)}`, DATALIB]);
   if (b >= 2018) links.push([`ISBE report card public data sets, ${Math.max(a, 2018)} to ${b}`, DATALIB]);
@@ -160,7 +161,8 @@ function sub(m) {
   if (DIST_ONLY(m) && m.s.length) parts.push("District 61 only; Illinois total in hover");
   if (m.stateUnit) parts.push("Illinois line is the average for unit districts");
   if (m.breaks) parts.push("line breaks where the test or passing score changed");
-  const fy = m.d.find(p => p[2]);
+  if (m.subtext) parts.push(m.subtext);
+  const fy = !m.note && m.d.find(p => p[2]);
   if (fy) parts.push("data year lags report card year");
   return parts.join(" · ");
 }
@@ -234,7 +236,7 @@ function draw(m) {
     s.p.forEach(p => {
       el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: col }, svg);
       let t = `${s.n}, ${p[0]}: ${fmt(m, p[1])}`;
-      if (p[2]) t += ` (data year ${p[2]})`;
+      if (p[2]) t += m.note ? `, ranked ${p[2]}` : ` (data year ${p[2]})`;
       if (distOnly && s.k === "d" && stateAt(p[0]) != null) t += `; Illinois ${fmt(m, stateAt(p[0]))}`;
       const hit = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 9, fill: "transparent" }, svg);
       hit.addEventListener("mousemove", e => showTip(e, t)); hit.addEventListener("mouseleave", hideTip); hit.addEventListener("click", e => showTip(e, t));
@@ -334,7 +336,7 @@ function drawCompare() {
       if (s.k === "d") el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: col }, cmpSvg);
       else el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 2.6, fill: "var(--panel)", stroke: col, "stroke-width": 1.6 }, cmpSvg);
       let t = `${s.m.title}, ${s.k === "d" ? "District 61" : "Illinois"}, ${p[0]}: ` + (scale === "i" ? `${fmt(s.m, p[3])} (index ${p[1].toFixed(1)})` : fmt(s.m, p[1]));
-      if (p[2]) t += ` (data year ${p[2]})`;
+      if (p[2]) t += s.m.note ? `, ranked ${p[2]}` : ` (data year ${p[2]})`;
       const hit = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 9, fill: "transparent" }, cmpSvg);
       hit.addEventListener("mousemove", e => showTip(e, t)); hit.addEventListener("mouseleave", hideTip); hit.addEventListener("click", e => showTip(e, t));
     });

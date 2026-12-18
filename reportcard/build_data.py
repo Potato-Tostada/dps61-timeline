@@ -191,6 +191,8 @@ def main():
     ach = json.load(open(os.path.join(HERE, "achievement.json")))
     out = [{"id": a["id"], "section": "achievement", "title": a["title"], "unit": "%", "kind": "pct", "stateUnit": False,
             "d": [[y, v, ""] for y, v in a["d"]], "s": [[y, v, ""] for y, v in a["s"]], "breaks": a["breaks"], "test": True} for a in ach] + out
+    rk = json.load(open(os.path.join(HERE, "ranking.json")))
+    out.insert(next(i for i, x in enumerate(out) if x["id"] == "elaAll"), rk)
     years = sorted({p[0] for m in out for p in m["d"]})
     data = {
         "district": "Decatur SD 61",
